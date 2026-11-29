@@ -5,6 +5,11 @@
 # to GitHub is in templates/github/tixforge/messages.yml, which init
 # copies for the Actions. A language that is not listed falls back to en.
 # One message per line.
+#
+# Read by an outside tool: the tixforge GUI (kmjak/tixforge) reads the checks
+# table and the manual check records from state.md with the words of
+# checks_header, check_kind_*, check_not_yet and check_recheck (checks.sh
+# render). Changing those words breaks its table: change the GUI with them.
 ja:
   verify_no_commands: "検証コマンドなし"
   rewind_note: "巻き戻し（{time}）：{reason}"

@@ -83,4 +83,54 @@ bash "$scripts/verify.sh" 2> /dev/null
 eq 3 $? "no commands key"
 cp "$tmp/keep.yml" .tixforge/config.yml
 
+# The verification event: written for the run on this branch when the
+# commands ran, not for a kept line (--reuse).
+section="verify.sh events"
+rm -f wip.txt
+printf 'language: ja\ncommands:\n  test: "true"\n  lint: "exit 1"\n' > .tixforge/config.yml
+st init GT-000940 > /dev/null
+git add .tixforge && git commit -q -m events
+git switch -q -c GT-000940-a
+st set GT-000940 Branch GT-000940-a > /dev/null
+st set GT-000940 Status implement:in-progress > /dev/null
+lastv() { grep '"type":"verification"' "$evf" | tail -1; }
+nv() { grep -c '"type":"verification"' "$evf"; }
+h=$(git rev-parse --short HEAD)
+out=$(bash "$scripts/verify.sh")
+eq 1 $? "events: the exit status stays"
+eq "Verification @ $h: test pass, lint fail" "$(printf '%s\n' "$out" | sed -n 1p)" "events: the line stays"
+eq '{"ticket":"GT-000940","type":"verification","commit":"'"$h"'","results":{"test":"pass","lint":"fail"}}' \
+  "$(lastv | jq -c 'del(.v, .id, .at)')" "a run writes the results per command"
+sed 's/exit 1"/exit 0"/' .tixforge/config.yml > "$tmp/c" && cat "$tmp/c" > .tixforge/config.yml
+git commit -q -am pass
+bash "$scripts/verify.sh" > /dev/null
+n=$(nv)
+eq "Verification @ $(git rev-parse --short HEAD): test pass, lint pass" "$(bash "$scripts/verify.sh" --reuse)" "events: --reuse prints the kept line"
+eq "$n" "$(nv)" "--reuse printing the kept line writes nothing"
+echo wip > wip.txt
+bash "$scripts/verify.sh" > /dev/null
+eq '{"commit":"'"$(git rev-parse --short HEAD)"'","dirty":true}' "$(lastv | jq -c '{commit, dirty}')" "+dirty: the hash alone, and dirty"
+rm wip.txt
+git switch -q --detach HEAD
+n=$(nv)
+bash "$scripts/verify.sh" > /dev/null
+eq "$n" "$(nv)" "a detached HEAD (Base checked) writes nothing"
+git switch -q GT-000940-a
+cp .tixforge/config.yml "$tmp/keep-v.yml"
+printf 'language: ja\ncommands: {}\n' > .tixforge/config.yml
+bash "$scripts/verify.sh" > /dev/null
+eq '{}' "$(lastv | jq -c .results)" "commands: {}: results is {}"
+cp "$tmp/keep-v.yml" .tixforge/config.yml
+st set GT-000940 Status done > /dev/null
+n=$(nv)
+bash "$scripts/verify.sh" > /dev/null
+eq "$n" "$(nv)" "a run that is done writes nothing"
+printf 'events_log: /dev/null/x/ev.jsonl\n' > .tixforge/config.local.yml
+st set GT-000940 Status implement:in-progress > /dev/null 2>&1
+eq "Verification @ $(git rev-parse --short HEAD): test pass, lint pass" "$(bash "$scripts/verify.sh" 2>&1)" "an unwritable log: the same output"
+eq 0 $? "an unwritable log: the same exit status"
+rm -f .tixforge/config.local.yml
+rm -rf .tixforge/GT-000940
+git switch -q main
+
 done_file

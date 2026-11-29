@@ -1,6 +1,6 @@
 # イベントログ（`.tixforge/events.jsonl`）
 
-run の過程を、ほかのツール（tixforge の GUI など）が読めるように、1 行 1 イベントの JSON で追記する。`run-state.sh` が state.md を書き換えるときに書くので、Claude の書き方に左右されない。手元だけに置き（git に載せない）、run を消しても残る。書けなくても、本来の操作は止めない。
+run の過程を、ほかのツール（tixforge の GUI など）が読めるように、1 行 1 イベントの JSON で追記する。`run-state.sh`・`checks.sh`・`verify.sh` などのスクリプトが書くので、Claude の書き方に左右されない。手元だけに置き（git に載せない）、run を消しても残る。書けなくても、本来の操作は止めない。
 
 既定の置き場所は `.tixforge/events.jsonl`。git の外なので、`git clean -xdf` やクローンし直しで消える。残したいなら、`/tixforge:project setup` で個人の設定 `events_log` にリポジトリの外のパス（`~/tixforge-logs/myapp.jsonl` など）を書く（`references/config.md` の「個人の設定」）。今の置き場所は `/tixforge:project` の「現在の状態」の `events_log=` に出る。ほかのツールは、`.tixforge/config.local.yml` の `events_log`（`~/` はホーム、相対パスはリポジトリの最上位から）、無ければ `.tixforge/events.jsonl` を読む。
 
@@ -16,6 +16,8 @@ run の過程を、ほかのツール（tixforge の GUI など）が読める�
 | `mode` | run の進め方が変わった：`small`（小さいチケット：Research・Approach・Plan を Plan のゲート 1 回で確かめる）か `normal`（巻き戻すと戻る） | `from`・`to` |
 | `wait_start`・`wait_end` | 人を待ち始めた・人が答えた（hook が書く）。`turn`：Claude のターンが終わってから次の入力まで。`question`：AskUserQuestion の質問から答えまで | `cause`（`turn`・`question`）・`session` |
 | `review_round` | `review:in-progress` から出た（指摘を直しに行く・ゲート・PR・巻き戻し）。Review のラウンドごとに 1 行 | `round`・`findings`・`unparsed` |
+| `checks` | 受け入れ条件 → 確かめ方の対応表が変わった（`checks.sh` の `put`（`--reset` を含む）・`record`・`recheck`・形式 4 からの `migrate`）。表全体を 1 行で | `rows` |
+| `verification` | `verify.sh` が検証コマンドを走らせた（`--reuse` で前の結果を出しただけのときは書かない）。今のブランチが `Branch` の、開いている run のものとして書き、そういう run が無ければ（Base を detached で確かめたときなど）書かない | `commit`・`results`・`dirty` |
 
 `rewind`・`canceled`・`released` は `status` を別に書かない（`Status` の変化はこれらの `from`・`to` で分かる）。`category`・`trigger`・`reason` は無ければ `null`。
 
@@ -24,6 +26,15 @@ run の過程を、ほかのツール（tixforge の GUI など）が読める�
 - `trigger`（巻き戻しのきっかけ）：`human`（人が言い出した）・`review`（Review の見直し）・`implement`（Implement で計画どおりに進められない）・`pr`（PR の対応）・`ticket`（チケットの変更）
 
 `review_round` の `findings` は指摘ごとの `{id, label, auto_fix, decision, fixed}`：`id` は `R1`・`Q2`（実装者が足した指摘は `""`）、`label` は `[未実装]` などの種類を書かれたとおり（Review の言語のまま）、`auto_fix` は `fix`（○）・`accept`（×）・`ask`（△）、`decision` は `fix`・`fix (auto)`・`accept`・`accept (auto)`・`replan`・`reapproach` か `null`、`fixed` は `Fixed @` の hash か `null`（3.0 の Review を移した、hash の無い修正済みも `null`）。`unparsed` は、`Auto-fix` がまだ付いていない（`review.sh judge` の前の）指摘の数。Review のデータ（`review.sh`）から書くので、Claude の書き方に左右されない。同じラウンドは Review を出るたびに書き直されるので、最後の行を使う（巻き戻すと Round 1 から数え直す）。
+
+`checks` の `rows` は表の行ごとの `{no, kind, criterion, how, result, by, commit, recheck}`：`no` は行の番号（数）、`kind` は `auto`・`browser`・`api`・`user`、`criterion`・`how` は表に書いたとおり、`result` は `-`（まだ）・`ok`・`ng`・`skipped`、`by` は確かめた人（`claude`・`user`。まだなら `null`）、`commit` は確かめた commit（まだなら `null`）、`recheck` は Review の後にやり直すか（真偽値）。手動確認の手順と見たこと（`checks/<no>.md`）は書かない。同じチケットの最後の `checks` が今の表。Plan 以前に戻した `rewind` より前の表は、巻き戻しで捨てた表（巻き戻しでは `checks` を書かない）。
+
+`verification` の `commit` は短い hash（`+dirty` は付けない）、`results` は検証コマンドの名前ごとの `"pass"`・`"fail"`（`commands: {}` なら `{}`）。コミットしていない変更を確かめた（`Verification @` の行に `+dirty` が付いた）ときだけ `"dirty": true` がある。
+
+```json
+{"v":1,"id":"0b7d1e2f-3a4b-4c5d-8e6f-708192a3b4c5","at":"2026-11-21T13:20:05+09:00","ticket":"GT-000123","type":"checks","rows":[{"no":1,"kind":"auto","criterion":"ログインできる","how":"`tests/login.test.ts`","result":"-","by":null,"commit":null,"recheck":false},{"no":2,"kind":"browser","criterion":"誤ったパスワードで赤字のエラーが出る","how":"ログイン画面で確かめる","result":"ok","by":"claude","commit":"a1b2c3d","recheck":false}]}
+{"v":1,"id":"1c8e2f30-4b5c-4d6e-9f70-8192a3b4c5d6","at":"2026-11-21T13:18:44+09:00","ticket":"GT-000123","type":"verification","commit":"a1b2c3d","results":{"test":"pass","lint":"fail"}}
+```
 
 待ち時間は、同じ `session`・`cause` の `wait_start` から次の `wait_end` まで。Status が変わらずに人を待つ場面（Plan の確かめ方・Review の手順 9 の質問など）も入る。この作業ディレクトリの run が 1 つに決まらないとき（run のブランチの上になく、Plan の承認前の run が 2 つ以上ある）は書かない。Esc で止めたターンは Stop が来ないので、始まりの無い `wait_end` がありうる。離席した時間も待ち時間に入る。
 

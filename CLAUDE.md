@@ -47,6 +47,7 @@ make fmt                                  # shfmt で整形（設定は .editorc
 - イベントログ（`.tixforge/events.jsonl`）は、state.md を書き換えるスクリプトの中で `lib.sh` の `event` で書き、手順ファイルから Claude に書かせない。キーの意味を変える・消すときは `lib.sh` の `EVENTS_SCHEMA` を上げ、`docs/events.md` を直す（キーや種類を足すだけなら上げない）。GUI などの外のツールが読む約束で、Claude の書き方で揺れると読めないため。書き込みや送信（`events-sync.sh`）の失敗で本来の操作を止めず、終了コードと出力も変えない。送信のトークン（`TIXFORGE_EVENTS_TOKEN`）は環境変数だけから読み、ファイル・出力・コマンドラインに出さない。
 - 受け入れ条件 → 確かめ方の対応表と手動確認の結果は、データ（`.tixforge/<id>/checks.tsv` と `checks/`）として持ち、`checks.sh` のコマンドだけで書く（state.md の印 `<!-- tixforge:checks -->`・`<!-- tixforge:manual -->` の間に描く）。Review、PR、review-next がこの表と結果を読むため。
 - Review はデータ（`.tixforge/<id>/review.tsv` と `review/`）として持ち、`review.sh` のコマンドだけで書く。`## Review` はそこから描き直す表示で、手順は Claude に Edit させない。字下げ 1 つの崩れで再開の判定やイベントログが壊れないため。Claude が判断するのは推奨と「合意の中で直し方が 1 つに決まるか」だけで、○×△ の表はスクリプトが当てはめる。
+- 外部の GUI（kmjak/tixforge）は、手元のリポジトリがあるとき state.md の受け入れ条件の表（`<!-- tixforge:checks -->`）・手動確認の記録（`<!-- tixforge:manual -->`）・Log の `Verification @ <hash>: …` を読む。この書式（`checks.sh` の render と `verify.sh` の行、`scripts/messages.yml` の `checks_header`・`check_kind_*`・`check_not_yet`・`check_recheck` の文言）を変えるなら GUI も直す。読んでいる行の一覧は `checks.sh` の render の前のコメント。plugin の CI では GUI が壊れたことに気づけないため。
 - state.md の形を変えたら、`run-state.sh` の `STATE_FORMAT` を上げ、`migrate` に前の形式から移す段を足す。plugin を更新しても、利用者の手元の state.md は書き換わらないため。
 
 ### テストで守るもの

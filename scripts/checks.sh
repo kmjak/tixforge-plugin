@@ -4,7 +4,9 @@
 # implement.md). Claude never edits them by hand: every change goes through
 # a command here, and each command writes the table into ## Plan and the
 # manual check records into ## Implementation Log again, between the marks
-# <!-- tixforge:checks --> and <!-- tixforge:manual -->.
+# <!-- tixforge:checks --> and <!-- tixforge:manual -->. Each command that
+# changes checks.tsv (put, record, recheck, _import) also writes the whole
+# table as a `checks` event (log_checks, docs/events.md).
 #
 #   checks.sh put <id> <table file> [--reset]
 #                     the table, as a markdown table: # | criterion | how |
@@ -82,6 +84,18 @@ function unesc(s,   o, i, c, d) {
 # render <id>: the table into ## Plan and the records into ## Implementation
 # Log, each between its marks (added at the end of the section the first
 # time).
+#
+# Read by an outside tool: the tixforge GUI (kmjak/tixforge) builds its
+# checks table from these lines of state.md when it has the repository.
+# Change them only together with the GUI:
+#   - in ## Plan, the table between <!-- tixforge:checks --> marks whose
+#     header is checks_header (| # | criterion | how | kind |), the kind in
+#     the words check_kind_* (自動, Claude（ブラウザ）, Claude（API）, ユーザー)
+#   - in ## Implementation Log, from the start of the line:
+#     "- #<no> <ok|ng|skipped> @ <hash>（<claude|user>）" or
+#     "- #<no> <check_not_yet>（<kind>）"; under it, two spaces in,
+#     "  - <check_recheck>"; the steps file follows four spaces in
+# (and verify.sh's "Verification @ <hash>: ..." line in the Log).
 render() {
   local d f t tmp lang
   d=$(run_dir "$1") || exit 1
@@ -162,6 +176,26 @@ render() {
   rm -f "$tmp"
 }
 
+# log_checks <id>: the whole table as one `checks` event (docs/events.md),
+# after each change of checks.tsv. The steps files (checks/<no>.md) are not
+# sent: the steps and notes of a manual check stay out of the GUI, like
+# state.md stays out of git. Never fails and prints nothing (lib.sh event).
+log_checks() {
+  local t rows="" tag no kind c h r cm by rc
+  t="$(dirname "$(state_file "$1" "$top")")/checks.tsv"
+  [ -f "$t" ] || return 0
+  while IFS="$tab" read -r tag no kind c h r cm by rc; do
+    [ "$tag" = check ] || continue
+    [ "$by" = - ] && by=null || by=$(json_str "$by")
+    [ "$cm" = - ] && cm=null || cm=$(json_str "$cm")
+    [ "$rc" = 1 ] && rc=true || rc=false
+    rows="$rows${rows:+,}{\"no\":$((10#$no)),\"kind\":$(json_str "$kind"),\"criterion\":$(json_str "$(tsv_unesc "$c")"),\"how\":$(json_str "$(tsv_unesc "$h")"),\"result\":$(json_str "$r"),\"by\":$by,\"commit\":$cm,\"recheck\":$rc}"
+  done < "$t"
+  event "$top" "$1" checks rows "[$rows]"
+} 2> /dev/null
+# tsv_unesc <field>: a checks.tsv field as the text it stands for.
+tsv_unesc() { printf '%s\n' "$1" | LC_ALL=C awk "$_esc_awk"'{ printf "%s", unesc($0) }'; }
+
 # row_field <tsv> <no> <index>
 row_field() { awk -F'\t' -v n="$2" -v k="$3" '$1 == "check" && $2 == n { print $k; exit }' "$1"; }
 
@@ -231,6 +265,7 @@ case $cmd in
     }
     printf '%s\n' "$out" > "$t"
     rm -rf "$d/checks"
+    log_checks "$1"
     render "$1"
     printf '%s rows\n' "$(grep -c '^check' "$t")"
     ;;
@@ -259,6 +294,7 @@ case $cmd in
     mkdir -p "$d/checks"
     tr -d '\r' < "$6" > "$d/checks/$2.md"
     set_row "$t" "$2" "6=$3" "7=$4" "8=$5" "9=0"
+    log_checks "$1"
     render "$1"
     ;;
   recheck)
@@ -272,6 +308,7 @@ case $cmd in
       exit 4
     }
     set_row "$t" "$2" "9=1"
+    log_checks "$1"
     render "$1"
     ;;
   show)
@@ -391,6 +428,7 @@ case $cmd in
       on && t && !gone { gone = 1; if ($0 ~ /^[ \t\r]*$/) next }
       { print }' pick="$pick" "$f" > "$tmp" && cat "$tmp" > "$f"
     rm -f "$tmp"
+    log_checks "$1"
     render "$1"
     echo "$(grep -c '^check' "$t") rows"
     ;;
