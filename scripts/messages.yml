@@ -1,7 +1,7 @@
 # Fixed messages written into state.md, per language (this person's
 # language: user_lang). The scripts write them (gate_auto_pass: run-state.sh
 # pass, which review-input.sh finds again; review_*: review.sh; check*:
-# checks.sh). What goes
+# checks.sh; events_sync_hint_*: lib.sh events_sync_hint). What goes
 # to GitHub is in templates/github/tixforge/messages.yml, which init
 # copies for the Actions. A language that is not listed falls back to en.
 # One message per line.
@@ -20,6 +20,10 @@ ja:
   check_kind_user: "ユーザー"
   check_not_yet: "未確認"
   check_recheck: "Review の後にやり直す"
+  events_sync_hint_401: "TIXFORGE_EVENTS_TOKEN が違うか、取り消したトークン。GUI の「イベントのトークン」のページで発行し直し、環境変数に置き直す"
+  events_sync_hint_403: "この repo を GUI のワークスペースに選んでいないか、GUI を 7 日以上開いていない。GUI を開けば、次のイベント（か events-sync.sh flush）で送れなかった分も送り直す"
+  events_sync_hint_network: "受け口に届かない。events.endpoint の URL か、ネットワークを確かめる"
+  events_sync_hint_other: "受け口が断った。events.endpoint の URL を確かめる"
 en:
   verify_no_commands: "no verification commands"
   rewind_note: "Rewound ({time}): {reason}"
@@ -35,3 +39,7 @@ en:
   check_kind_user: "user"
   check_not_yet: "not checked yet"
   check_recheck: "to check again after Review"
+  events_sync_hint_401: "TIXFORGE_EVENTS_TOKEN is wrong or revoked. Issue a new one on the GUI's event token page and set it again"
+  events_sync_hint_403: "This repo is not in your GUI workspace, or the GUI has not been opened for 7 days. Once you open the GUI, the next event (or events-sync.sh flush) sends what did not go"
+  events_sync_hint_network: "The endpoint cannot be reached. Check the URL in events.endpoint, or the network"
+  events_sync_hint_other: "The endpoint refused it. Check the URL in events.endpoint"

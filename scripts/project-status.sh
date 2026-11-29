@@ -57,7 +57,14 @@ if [ -f "$conf" ]; then
   echo "- この人が使う値: language=$(user_lang "$top")（${lsrc}）" \
     "gates=${ugates:-（未設定）}（${gf##*/}）" \
     "events_log=$(tf_events "$top")（${esrc}）" \
-    "events_sync=$(if events_sync_check "$top"; then echo on; else echo "off（${ES_REASON}）"; fi)"
+    "events_sync=$(if events_sync_check "$top"; then
+      # on, but the last sending failed: say so, and what to fix.
+      e=$(events_sync_error "$top")
+      if [ -n "$e" ]; then
+        h=$(events_sync_hint "$e" "$top")
+        echo "on（直近の送信が失敗：${e}${h:+。$h}）"
+      else echo on; fi
+    else echo "off（${ES_REASON}）"; fi)"
   # init writes config.yml one answer at a time and ticket.tracker last
   # (after the labels): a key with no default missing means it stopped
   # part way.

@@ -5,7 +5,7 @@
 # lines not sent yet, and a failure loses nothing (the same lines go again
 # next time; the endpoint drops an id it already has).
 #
-#   events-sync.sh status       whether it sends, sent / not sent lines, the last failure
+#   events-sync.sh status       whether it sends, sent / not sent lines, the last failure and what to fix
 #   events-sync.sh flush        send what is not sent yet, now
 #   events-sync.sh bg <top>     what event starts in the background (quiet)
 #
@@ -292,7 +292,12 @@ case $cmd in
     s=$(sent)
     echo "sent: $s"
     echo "unsent: $(($(lines) - s))"
-    [ -f "$err_f" ] && echo "last error: $(cat "$err_f")"
+    if [ -f "$err_f" ]; then
+      e=$(cat "$err_f")
+      echo "last error: $e"
+      h=$(events_sync_hint "$e" "$top")
+      [ -z "$h" ] || echo "hint: $h"
+    fi
     exit 0
     ;;
   flush)

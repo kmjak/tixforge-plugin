@@ -156,12 +156,30 @@ EOF
   eq "$n" "$(cat "$esev.sent")" "a 500 sends nothing"
   has "HTTP 500" "$(esh status)" "status shows the last failure"
   has "unsent: 1" "$(esh status)" "status counts the unsent line"
+  has "hint: 受け口に届かない。events.endpoint の URL か、ネットワークを確かめる" "$(esh status)" "status: what to fix for a 5xx"
+  has "events_sync=on（直近の送信が失敗：" "$(ps_sync)" "project-status: on, but the last sending failed"
+  has "HTTP 500。受け口に届かない" "$(ps_sync)" "project-status: the status and what to fix"
   esh flush > /dev/null 2>&1
   eq 1 $? "flush fails on 500"
+  # 401 and 403: what to fix, as the GUI's getting started says.
+  echo 401 > "$srv/code"
+  esh flush > /dev/null 2>&1
+  has "hint: TIXFORGE_EVENTS_TOKEN が違うか、取り消したトークン" "$(esh status)" "status: what to fix for a 401"
+  echo 403 > "$srv/code"
+  esh flush > /dev/null 2>&1
+  has "hint: この repo を GUI のワークスペースに選んでいないか、GUI を 7 日以上開いていない" "$(esh status)" "status: what to fix for a 403"
+  printf 'language: en\n' > .tixforge/config.local.yml
+  has "hint: This repo is not in your GUI workspace" "$(esh status)" "status: the hint in the personal language"
+  rm -f .tixforge/config.local.yml
+  echo 404 > "$srv/code"
+  esh flush > /dev/null 2>&1
+  has "hint: 受け口が断った。events.endpoint の URL を確かめる" "$(esh status)" "status: what to fix for another status"
+  case "$(esh status)$(ps_sync)" in *accepted*) ng "the response body is not kept" ;; *) ok ;; esac
   rm -f "$srv/code"
   eq "sent: $((n + 1)), unsent: 0" "$(esh flush)" "flush after the endpoint is back"
   eq approach:awaiting-approval "$(req "$(reqs)" | jq -r '.body.events[0].to')" "the same line goes again"
-  case "$(esh status)" in *"last error"*) ng "a success clears the last failure" ;; *) ok ;; esac
+  case "$(esh status)" in *"last error"* | *hint:*) ng "a success clears the last failure" ;; *) ok ;; esac
+  eq "events_sync=on" "$(ps_sync)" "project-status: on again after a success"
   # Resending a line without id gives it the same id.
   echo 0 > "$esev.sent"
   esh flush > /dev/null
@@ -297,6 +315,7 @@ EOF
   eq 1 "$rc" "flush fails with the endpoint down"
   eq "$n" "$(cat "$esev.sent")" "nothing marked sent"
   has "応答なし" "$(esh status)" "status says there was no answer"
+  has "hint: 受け口に届かない" "$(esh status)" "status: what to fix for no answer"
   # The token is written nowhere.
   eq "" "$(grep -rlF 'secret' "$es/.tixforge" 2> /dev/null)" "the token is in no file"
   case "$(esh status)$(bash "$scripts/project-status.sh")" in *secret*) ng "the token is not printed" ;; *) ok ;; esac

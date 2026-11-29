@@ -482,6 +482,26 @@ events_sync_check() {
   ES_REPO="$owner/$name"
   return 0
 }
+# events_sync_error [top]: the last failure of sending (<log>.sync-error:
+# the time and the HTTP status, or no answer), empty when the last sending
+# went through. events_sync_hint <error> [top]: one line, in this person's
+# language, of what to fix for it (the GUI's /getting-started says the
+# same): 401 the token, 403 the workspace or a GUI not opened for 7 days,
+# no answer or 5xx the endpoint's URL or the network, another status the
+# URL. Nothing for a failure that is not about the endpoint.
+events_sync_error() { cat "$(tf_events "${1:-}").sync-error" 2> /dev/null; }
+events_sync_hint() {
+  local k
+  case $1 in
+    *" HTTP 401") k=401 ;;
+    *" HTTP 403") k=403 ;;
+    *" HTTP 5"??) k=network ;;
+    *" HTTP "*) k=other ;;
+    *応答なし*) k=network ;;
+    *) return 0 ;;
+  esac
+  msg "events_sync_hint_$k" "$(user_lang "${2:-}")"
+}
 # events_kick <top>: start sending in the background when it is on, without
 # waiting (a hook and run-state.sh return at once). Cheap when off: the
 # token is checked first.
