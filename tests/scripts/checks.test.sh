@@ -145,6 +145,49 @@ ck put GT-000930 "$tmp/table" > /dev/null
 st release GT-000930 > /dev/null
 [ ! -e "$d" ] && ok || ng "release: the checks go with the run"
 
+# The checks event: the whole table after each change of checks.tsv.
+section="checks.sh events"
+st init GT-000934 > /dev/null
+lastck() { grep '"GT-000934"' "$evf" | grep '"type":"checks"' | tail -1; }
+nck() { grep '"GT-000934"' "$evf" | grep -c '"type":"checks"'; }
+cat > "$tmp/t34" << 'EOF'
+| # | 受け入れ条件 | 確かめ方 | 種別 |
+|---|---|---|---|
+| 1 | 「保存」で "a\b" が残る \| 消えない | `tests/x.test.sh` | 自動 |
+| 2 | 赤字で出る | ブラウザで | Claude（ブラウザ） |
+| 3 | 届く | メール | user |
+EOF
+eq "3 rows" "$(ck put GT-000934 "$tmp/t34")" "events: put prints the same"
+eq 1 "$(nck)" "put writes one checks event"
+eq '{"no":1,"kind":"auto","criterion":"「保存」で \"a\\b\" が残る | 消えない","how":"`tests/x.test.sh`","result":"-","by":null,"commit":null,"recheck":false}' \
+  "$(lastck | jq -c '.rows[0]')" "put: Japanese, quotes, a backslash and a pipe read back as written"
+eq '["auto","browser","user"]' "$(lastck | jq -c '[.rows[].kind]')" "put: the kinds as in checks.tsv"
+printf '秘密の手順\n' > "$tmp/s34"
+ck record GT-000934 2 ok "$h1" claude "$tmp/s34"
+eq '{"no":2,"kind":"browser","result":"ok","by":"claude","commit":"'"$h1"'","recheck":false}' \
+  "$(lastck | jq -c '.rows[1] | del(.criterion, .how)')" "record: the result, who and the commit"
+case "$(lastck)" in *秘密の手順*) ng "record: the steps are not sent" ;; *) ok ;; esac
+ck recheck GT-000934 2
+eq true "$(lastck | jq '.rows[1].recheck')" "recheck: recheck is true"
+eq ok "$(lastck | jq -r '.rows[1].result')" "recheck: the result stays"
+ck record GT-000934 3 skipped "$h1" user "$tmp/s34"
+eq '"user" true' "$(lastck | jq -c '.rows[2].by, .rows[1].recheck' | paste -sd' ' -)" "record by the user; the other row's recheck stays"
+n=$(nck)
+ck render GT-000934
+ck show GT-000934 > /dev/null
+ck put GT-000934 "$tmp/t34" > /dev/null 2>&1
+eq "$n" "$(nck)" "render, show and a refused put write no event"
+ck put GT-000934 "$tmp/t34" --reset > /dev/null
+eq '["-","-","-"]' "$(lastck | jq -c '[.rows[].result]')" "put --reset: the table without records"
+# A log that cannot be written changes nothing.
+printf 'events_log: /dev/null/x/ev.jsonl\n' > .tixforge/config.local.yml
+eq "3 rows" "$(ck put GT-000934 "$tmp/t34" --reset 2>&1)" "events: an unwritable log: the same output"
+eq 0 $? "events: and exit status"
+ck record GT-000934 2 ok "$h1" claude "$tmp/s34" > "$tmp/o34" 2>&1
+eq "0 " "$? $(cat "$tmp/o34")" "events: record quiet and 0 with an unwritable log"
+rm -f .tixforge/config.local.yml
+rm -rf .tixforge/GT-000934
+
 # migrate 4 -> 5: the hand-written table and manual check lines.
 section="checks.sh migrate"
 st init GT-000931 > /dev/null
@@ -188,6 +231,7 @@ awk -v r="$tmp/old" '$0 == "## Plan" { while ((getline l < r) > 0) print l; skip
 sed 's/^| Format  | 5 /| Format  | 4 /' "$tmp/f31" > "$f31"
 has "- keep the checks table" "$(st migrate --check GT-000931)" "migrate --check: the checks step"
 eq "format 4 -> 5: $f31" "$(st migrate GT-000931)" "migrate 4 -> 5"
+eq '["ok","skipped","ok","ok","ng"]' "$(grep '"GT-000931"' "$evf" | grep '"type":"checks"' | tail -1 | jq -c '[.rows[1:][].result]')" "migrate: the imported table as a checks event"
 eq "2 browser ok $h1 claude 1" "$(ck show GT-000931 | sed -n 2p | cut -f1-6 | tr '\t' ' ')" "the manual line and the later re-check"
 eq "3 user skipped $h1 claude 0" "$(ck show GT-000931 | sed -n 3p | cut -f1-6 | tr '\t' ' ')" "未確認 is skipped"
 eq "4 user ok $h1 user 0" "$(ck show GT-000931 | sed -n 4p | cut -f1-6 | tr '\t' ' ')" "（ユーザー） is the user"
