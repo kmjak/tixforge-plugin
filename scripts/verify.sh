@@ -5,6 +5,10 @@
 #
 #   Verification @ a1b2c3d: test pass, lint fail
 #
+# The line is copied into state.md as it is: Claude writes it into the Log,
+# and the tixforge GUI (kmjak/tixforge) reads it there (checks.sh render
+# lists what the GUI reads). Do not change its form without the GUI.
+#
 # `+dirty` after the hash means uncommitted changes were verified, so the
 # line does not stand for that commit. That is also the case when a command
 # changed the working tree (a formatter with --fix, code generation): the

@@ -84,6 +84,18 @@ function unesc(s,   o, i, c, d) {
 # render <id>: the table into ## Plan and the records into ## Implementation
 # Log, each between its marks (added at the end of the section the first
 # time).
+#
+# Read by an outside tool: the tixforge GUI (kmjak/tixforge) builds its
+# checks table from these lines of state.md when it has the repository.
+# Change them only together with the GUI:
+#   - in ## Plan, the table between <!-- tixforge:checks --> marks whose
+#     header is checks_header (| # | criterion | how | kind |), the kind in
+#     the words check_kind_* (自動, Claude（ブラウザ）, Claude（API）, ユーザー)
+#   - in ## Implementation Log, from the start of the line:
+#     "- #<no> <ok|ng|skipped> @ <hash>（<claude|user>）" or
+#     "- #<no> <check_not_yet>（<kind>）"; under it, two spaces in,
+#     "  - <check_recheck>"; the steps file follows four spaces in
+# (and verify.sh's "Verification @ <hash>: ..." line in the Log).
 render() {
   local d f t tmp lang
   d=$(run_dir "$1") || exit 1
