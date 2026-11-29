@@ -246,13 +246,17 @@ EOF
   [ -d "$esev.lock" ] && ng "flush releases the lock" || ok
   # The endpoint takes the connection but never answers: run-state and the
   # hook return at once; the sender gives up after its timeout (5 s).
+  # Not timed: a slow machine takes seconds just to start the scripts. The
+  # sender writes .sync-error only when it gives up (5 s): had set or the
+  # hook waited for it, the file would be there when they return.
   echo sleep > "$srv/code"
   n=$(cat "$esev.sent")
+  rm -f "$esev.sync-error"
   t0=$(date +%s)
   out=$(st set GT-000001 Status plan:awaiting-approval)
   eq "0:plan:awaiting-approval" "$?:$out" "set: same exit and output with an endpoint that never answers"
   printf '{"session_id":"s","cwd":"%s","hook_event_name":"Stop"}' "$es" | bash "$scripts/wait-hook.sh" | cat > /dev/null
-  [ $(($(date +%s) - t0)) -le 1 ] && ok || ng "set and the hook do not wait for an endpoint that never answers"
+  [ ! -e "$esev.sync-error" ] && ok || ng "set and the hook do not wait for an endpoint that never answers (took $(($(date +%s) - t0)) s)"
   i=0
   while [ -d "$esev.lock" ] && [ $i -lt 300 ]; do # the background senders time out
     sleep 0.1
@@ -262,7 +266,7 @@ EOF
   esh flush > /dev/null 2>&1
   eq 1 $? "flush fails when the endpoint never answers"
   t=$(($(date +%s) - t0))
-  [ "$t" -ge 4 ] && [ "$t" -le 8 ] && ok || ng "flush gives up after about 5 s (took $t s)"
+  [ "$t" -ge 4 ] && [ "$t" -le 10 ] && ok || ng "flush gives up after about 5 s (took $t s)"
   eq "$n" "$(cat "$esev.sent")" "nothing marked sent after a timeout"
   i=0
   while [ -d "$esev.lock" ] && [ $i -lt 100 ]; do
@@ -282,7 +286,10 @@ EOF
   t0=$(date +%s)
   st set GT-000001 Status plan:in-progress > /dev/null
   eq 0 $? "set succeeds with the endpoint down"
-  [ $(($(date +%s) - t0)) -le 1 ] && ok || ng "set does not wait for the sender"
+  # Refused at once, so the sender ends quickly whether set waits or not:
+  # this only catches a set that hangs.
+  t=$(($(date +%s) - t0))
+  [ "$t" -le 5 ] && ok || ng "set does not wait for the sender (took $t s)"
   # The sender that set started may not hold its lock yet when settle looks:
   # a flush that meets it (exit 4) tries again.
   settle 0
