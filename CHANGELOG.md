@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.8.0](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.7.0...tixforge--v3.8.0) (2026-11-29)
+
+
+### Features
+
+* log the checks table and verification results as events ([#106](https://github.com/kmjak/tixforge-plugin/issues/106)) ([e9689cd](https://github.com/kmjak/tixforge-plugin/commit/e9689cd7f2dc6f7dda8c4693564ea397179175c7))
+* say what to fix when events could not be sent ([#107](https://github.com/kmjak/tixforge-plugin/issues/107)) ([41e40ab](https://github.com/kmjak/tixforge-plugin/commit/41e40ab4d4151c56e7b911fc7a2625c2cd75fb18))
+
 ## [3.7.0](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.6.0...tixforge--v3.7.0) (2026-11-25)
 
 
