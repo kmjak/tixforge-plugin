@@ -84,11 +84,7 @@ use_gh_stub() {
   PATH="$bin:$PATH"
 
   # issue <n> <title> <body-file> [state] [reason] [labels-json]
-  issue() {
-    jq -n --arg t "$2" --rawfile b "$3" --arg s "${4:-OPEN}" --arg r "${5:-}" --argjson l "${6:-[]}" \
-      '{title: $t, body: $b, state: $s, stateReason: $r, labels: $l, assignees: [], comments: [], closedByPullRequestsReferences: [], events: []}' \
-      > "$GH_DIR/issue-$1.json"
-  }
+  issue() { bash "$here/gh-issue.sh" "$@"; }
 }
 
 # done_file: the summary line and the exit status of a file.

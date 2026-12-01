@@ -18,16 +18,20 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
 
-# eval_repo <gates>: a git repository on main with origin on GitHub (o/r),
-# a committed .tixforge/config.yml (language ja, gates <gates>, e.g.
-# "approach, plan, pr"), the stubs in .evalbin/ and gh's fixtures in
-# .evalgh/. Commit the project's files after it.
+# eval_repo <gates>: a git repository on main whose origin reads as GitHub
+# (https://github.com/o/r.git) but is the bare repository .evalorigin/ in the
+# workspace (url.insteadOf), so ls-remote, fetch and push work offline; a
+# .tixforge/config.yml (language ja, gates <gates>, e.g. "approach, plan,
+# pr"); the stubs in .evalbin/ and gh's fixtures in .evalgh/. Add the
+# project's files, then eval_push.
 eval_repo() {
   local ws=$PWD
   git init -q -b main .
+  git init -q --bare -b main .evalorigin
   git remote add origin https://github.com/o/r.git
+  git config url."$ws/.evalorigin".insteadOf https://github.com/o/r.git
   mkdir -p .tixforge .evalbin .evalgh
-  printf '.evalbin\n.evalgh\n' >> .git/info/exclude
+  printf '.evalbin\n.evalgh\n.evalorigin\n' >> .git/info/exclude
 
   cp "$plugin/tests/gh-stub.sh" .evalbin/gh-stub.sh
   printf '#!/bin/sh\nGH_DIR="%s/.evalgh" exec bash "%s/.evalbin/gh-stub.sh" "$@"\n' "$ws" "$ws" > .evalbin/gh
@@ -53,25 +57,39 @@ gates: [$1]
 EOF
 }
 
+# eval_push: commit everything as the project's starting point and push
+# main to origin.
+eval_push() {
+  git add -A
+  git commit -q -m init
+  git push -q origin main
+}
+
 # eval_issue <n> <ticket file>: issue #<n> with the ticket's title and body
 # (from its first ##), in sync with the ticket file as dev's snapshot.md
 # (.tixforge/<id>/snapshot.md is the usual place for the file).
 eval_issue() {
-  local n=$1 file=$2 title body
-  title=$(sed -n '1s/^# [^:]*: //p' "$file")
-  body=$(sed -n '/^## /,$p' "$file")
-  jq -n --arg t "$title" --arg b "$body" \
-    '{title: $t, body: $b, state: "OPEN", stateReason: "", labels: [{name: "tixforge:in-progress"}], assignees: [], comments: [], closedByPullRequestsReferences: [], events: []}' \
-    > .evalgh/issue-"$n".json
+  local n=$1 file=$2 body
+  body=$(mktemp "${TMPDIR:-/tmp}/eval.XXXXXX")
+  sed -n '/^## /,$p' "$file" > "$body"
+  GH_DIR=$PWD/.evalgh bash "$plugin/tests/gh-issue.sh" "$n" "$(sed -n '1s/^# [^:]*: //p' "$file")" "$body" \
+    OPEN "" '[{"name":"tixforge:in-progress"}]'
+  rm -f "$body"
   bash "$S/issue-sync.sh" push "$n" "$file" --force > /dev/null
 }
 
 # eval_section <state file> <heading> <text>: put <text> under the section
-# <heading> (e.g. "## Plan") of a state.md made by run-state.sh init.
+# <heading> (e.g. "## Plan") of a state.md made by run-state.sh init. Fails
+# when there is no such heading.
 eval_section() {
   local f=$1 tmp
   tmp=$(mktemp "${TMPDIR:-/tmp}/eval.XXXXXX")
   # Through ENVIRON: BWK awk refuses a newline in a -v value.
-  H=$2 T=$3 awk '$0 == ENVIRON["H"] { print; print ""; print ENVIRON["T"]; next } { print }' "$f" > "$tmp"
+  H=$2 T=$3 awk '$0 == ENVIRON["H"] { print; print ""; print ENVIRON["T"]; found = 1; next } { print }
+    END { exit !found }' "$f" > "$tmp" || {
+    rm -f "$tmp"
+    echo "eval_section: no \"$2\" in $f" >&2
+    return 1
+  }
   mv "$tmp" "$f"
 }
