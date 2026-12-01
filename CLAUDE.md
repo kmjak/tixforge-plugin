@@ -10,10 +10,12 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs   # 初回だけ。整形
 claude --plugin-dir .                     # 作業ツリーをそのまま読み込む
 make check                                # PR の前に。lint・4 つのテスト・macOS の bash 3.2 でのテスト・claude plugin validate と test（mod）
 make fmt                                  # shfmt で整形（設定は .editorconfig）
+make eval                                 # Claude の振る舞いの eval（evals/）。費用がかかるので check に入れない
 ```
 
 - CI（`.github/workflows/test.yml`）は、lint と 4 つのテストを回し、テストは gawk・mawk・macOS（bash 3.2 と BWK awk）のそれぞれで動かす。ブランチルールで必須にするのは `result` だけ。
 - スクリプトのテストは `tests/scripts/<名前>.test.sh` に 1 スクリプト 1 ファイルで書き、共通の準備（一時リポジトリ・gh のスタブを PATH に置く・よく使う run）は `tests/scripts/lib.sh` に置く。gh のスタブそのものは `tests/gh-stub.sh`（plugin の eval からも使うため）。各ファイルは単独で動く（前のファイルの状態に頼らない）。`tests/scripts.test.sh` が並列にまとめて回し、`bash tests/scripts.test.sh run-state` のように名前で絞れる。jq が要る。`json-get.test.sh` は jq があれば、`json_get` を jq の結果とも突き合わせる。
+- Claude が手順どおりに動くか（ゲートで止まる、など）は `claude plugin eval` の eval で確かめる。ケースは `evals/<名前>/` に `case.yaml`・`prompt.md`・`graders/*.md` と、場面を作る `fixture.sh`（共通の準備は `evals/lib.sh`：リポジトリ・config・gh のスタブ・同期した issue）で書く。採点は、Edit・Write・Bash の呼び出し（`tool_used`）、state.md や `.tixforge/events.jsonl` の中身（`regex`）、最後の応答（`llm`）で行う。結果は毎回揺れるので 3 回ずつ回す。`make eval EVAL="--case plan-gate --runs 1"` で絞れる。1 回 約 $0.3。`evals` という名前のフォルダは、どこにあってもケースとして読まれる（`.local/` に置くときは別の名前にする）。
 
 ## 構成
 
