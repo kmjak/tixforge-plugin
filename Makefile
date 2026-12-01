@@ -8,7 +8,7 @@ SH := $(wildcard $(shell git ls-files --cached --others --exclude-standard '*.sh
 WORKFLOWS := $(wildcard .github/workflows/*.yml) $(wildcard templates/github/*.yml)
 SUITES := guard json-get scripts plugin
 
-.PHONY: check lint fmt test test-bash32 validate
+.PHONY: check lint fmt test test-bash32 validate eval
 
 check: lint test test-bash32 validate
 
@@ -38,3 +38,14 @@ validate:
 	|| { echo "validate: the mod has type errors (above)"; exit 1; }; \
 	claude plugin test .; \
 	else echo "validate: claude not found, skipped"; fi
+
+# The plugin evals (evals/): Claude runs the skills in a sandbox and graders
+# score what it did. It uses your Claude credentials and costs money, so
+# make check leaves it out. EVAL adds options, e.g.
+#   make eval EVAL="--case plan-gate --runs 1"
+# .evalbin (relative) holds the git wrapper and the gh stub each case's
+# fixture puts in its workspace (evals/lib.sh says why).
+EVAL_MAX_USD ?= 10
+eval:
+	PATH=.evalbin:$$PATH claude plugin eval . --scaffold --trust-plugin --ablation none \
+		--no-publish --max-cost-usd $(EVAL_MAX_USD) --allow-tools Bash Edit Write $(EVAL)
