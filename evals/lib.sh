@@ -65,15 +65,17 @@ eval_push() {
   git push -q origin main
 }
 
-# eval_issue <n> <ticket file>: issue #<n> with the ticket's title and body
-# (from its first ##), in sync with the ticket file as dev's snapshot.md
-# (.tixforge/<id>/snapshot.md is the usual place for the file).
+# eval_issue <n> <ticket file> [labels-json]: issue #<n> with the ticket's
+# title and body (from its first ##), in sync with the ticket file as dev's
+# snapshot.md (.tixforge/<id>/snapshot.md is the usual place for the file).
+# Labels default to a run in progress; [{"name":"tixforge:todo"}] for a
+# ticket dev has not started.
 eval_issue() {
-  local n=$1 file=$2 body
+  local n=$1 file=$2 labels=${3:-'[{"name":"tixforge:in-progress"}]'} body
   body=$(mktemp "${TMPDIR:-/tmp}/eval.XXXXXX")
   sed -n '/^## /,$p' "$file" > "$body"
   GH_DIR=$PWD/.evalgh bash "$plugin/tests/gh-issue.sh" "$n" "$(sed -n '1s/^# [^:]*: //p' "$file")" "$body" \
-    OPEN "" '[{"name":"tixforge:in-progress"}]'
+    OPEN "" "$labels"
   rm -f "$body"
   bash "$S/issue-sync.sh" push "$n" "$file" --force > /dev/null
 }
