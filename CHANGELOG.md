@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.8.1](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.8.0...tixforge--v3.8.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* suggest clearing the session after a run is done ([#110](https://github.com/kmjak/tixforge-plugin/issues/110)) ([4423658](https://github.com/kmjak/tixforge-plugin/commit/44236581e921fed19834d618f801cce3a4f55784))
+
 ## [3.8.0](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.7.0...tixforge--v3.8.0) (2026-11-29)
 
 
