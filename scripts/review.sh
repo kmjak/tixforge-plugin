@@ -121,7 +121,7 @@ finding_field() {
 set_fields() {
   local t=$1 r=$2 id=$3 tmp a
   shift 3
-  tmp=$(mktemp) || exit 1
+  tmp=$(tf_mktemp) || exit 1
   a=""
   for kv in "$@"; do a="$a${a:+$tab}$(printf '%s' "$kv" | tr '\t\n\r' '   ')"; done
   SF_SET=$a LC_ALL=C awk -F'\t' -v OFS='\t' -v r="$r" -v id="$id" "$_tsv_awk"'
@@ -140,7 +140,7 @@ render() {
   f="$d/state.md"
   t="$d/review.tsv"
   lang=$(user_lang "$top")
-  tmp=$(mktemp) || exit 1
+  tmp=$(tf_mktemp) || exit 1
   RV_TSV=$t RV_DIR="$d/review" RV_REVIEWER="$(msg review_section_reviewer "$lang")" \
   RV_QUALITY="$(msg review_section_quality "$lang")" RV_ADDED="$(msg review_section_added "$lang")" \
   RV_NONE="$(msg review_none "$lang")" LC_ALL=C awk "$_section_awk$_tsv_awk"'
@@ -355,7 +355,7 @@ case $cmd in
     check_round "$t" "$2"
     [ -f "$3" ] || usage
     n=$(awk -F'\t' -v r="$2" '$1 == "finding" && $2 == r && $3 ~ /^I[0-9]+$/ { k = substr($3, 2) + 0; if (k > m) m = k } END { print m + 1 }' "$t")
-    tmp=$(mktemp) || exit 1
+    tmp=$(tf_mktemp) || exit 1
     # The id is given here: the item's own one is replaced.
     LC_ALL=C sed "1s/^- \*\*[A-Z][0-9]* \[/- **I$n [/" "$3" > "$tmp"
     take "$1" "$2" implementer "$tmp" I "$KINDS_reviewer $KINDS_quality"
@@ -446,7 +446,7 @@ case $cmd in
       echo "only the latest round can be dropped" >&2
       exit 4
     }
-    tmp=$(mktemp) || exit 1
+    tmp=$(tf_mktemp) || exit 1
     awk -F'\t' -v r="$2" '$1 != "round" && $1 != "section" && $1 != "finding" || $2 != r' "$t" > "$tmp" && cat "$tmp" > "$t"
     rm -f "$tmp" "$d/review/$2-"*
     render "$1"

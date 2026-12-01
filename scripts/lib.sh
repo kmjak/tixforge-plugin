@@ -4,6 +4,10 @@
 # Portable to macOS bash 3.2 and BWK awk (no gawk, no yq).
 
 tf_top() { git rev-parse --show-toplevel 2> /dev/null || pwd; }
+# A temporary file of a script (tf_mktemp -d: a folder). Always with a
+# template: macOS's mktemp without one ignores TMPDIR and writes under
+# /var/folders, which Claude Code's sandbox may not allow.
+tf_mktemp() { mktemp "$@" "${TMPDIR:-/tmp}/tixforge.XXXXXX"; }
 # The folder of the scripts (events_kick starts events-sync.sh from it).
 _tf_scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 

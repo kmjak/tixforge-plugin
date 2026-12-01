@@ -158,7 +158,7 @@ case $cmd in
     rest=$(printf '%s' "$text" | awk -v t="$token" '{ i = index($0, t); if (i) $0 = substr($0, 1, i - 1) substr($0, i + length(t)); print }' \
       | sed 's/[[:space:]][[:space:]]*/ /g; s/^ //; s/ $//')
     note=""
-    notef=$(mktemp) || exit 2
+    notef=$(tf_mktemp) || exit 2
     if id=$(norm "$token" 2> "$notef"); then
       printf 'id: %s\n' "$id"
       note=$(sed -n 's/^注意: //p' "$notef")

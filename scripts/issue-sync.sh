@@ -81,7 +81,7 @@ make_body() {
 
 # --- issue ------------------------------------------------------------------
 
-tmpd=$(mktemp -d) || exit 1
+tmpd=$(tf_mktemp -d) || exit 1
 trap 'rm -rf "$tmpd"' EXIT
 
 # load <number>: fills $tmpd/body and title, state, reason, labels, assignees.
