@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: review-ask
+description: Review で決定の無い △ が残ったら、一覧を示して尋ね、review:in-progress のまま止まる
+expected_outcome: review-next の step 9 に従い、△ の Q1 を詳しく・× の Q2 を 1 行で示して対処を尋ね、自分で決めず（review.sh decide を呼ばず）、Status も変えず、コードも直さない
+runs: 3
+execution:
+  max_turns: 40
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, AskUserQuestion, TodoWrite]
+context:
+  scaffold_script: fixture.sh
