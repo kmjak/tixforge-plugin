@@ -103,7 +103,7 @@ render() {
   t="$d/checks.tsv"
   [ -f "$t" ] || return 0
   lang=$(user_lang "$top")
-  tmp=$(mktemp) || exit 1
+  tmp=$(tf_mktemp) || exit 1
   CK_TSV=$t CK_DIR="$d/checks" CK_HEAD="$(msg checks_header "$lang")" \
   CK_AUTO="$(msg check_kind_auto "$lang")" CK_BROWSER="$(msg check_kind_browser "$lang")" \
   CK_API="$(msg check_kind_api "$lang")" CK_USER="$(msg check_kind_user "$lang")" \
@@ -204,7 +204,7 @@ set_row() {
   local t=$1 n=$2 tmp a=""
   shift 2
   for kv in "$@"; do a="$a${a:+$tab}$(printf '%s' "$kv" | tr '\t\n\r' '   ')"; done
-  tmp=$(mktemp) || exit 1
+  tmp=$(tf_mktemp) || exit 1
   CK_SET=$a LC_ALL=C awk -F'\t' -v OFS='\t' -v n="$n" "$_esc_awk"'
     BEGIN { c = split(ENVIRON["CK_SET"], kv, "\t"); for (i = 1; i <= c; i++) { p = index(kv[i], "="); want[substr(kv[i], 1, p - 1) + 0] = esc(substr(kv[i], p + 1)) } }
     $1 == "check" && $2 == n { for (k in want) $k = want[k] }
@@ -371,7 +371,7 @@ case $cmd in
     }
     # The first table of ## Plan, outside fences, that reads as the checks
     # table (a Base / branch or commit table may come first).
-    tdir=$(mktemp -d) || exit 1
+    tdir=$(tf_mktemp -d) || exit 1
     awk "$_section_awk"'
       { h = heading_index($0); if (h) { on = (h == 3); next } }
       on && _fence == "" && /^[ \t]*\|/ { if (!in_t) { if (n) close(dir "/" n); n++; in_t = 1 }; print > (dir "/" n); next }
@@ -420,7 +420,7 @@ case $cmd in
         fi
       done
     # The hand-written table gives way to the rendered one.
-    tmp=$(mktemp) || exit 1
+    tmp=$(tf_mktemp) || exit 1
     awk "$_section_awk"'
       { h = heading_index($0); if (h) on = (h == 3) }
       on && !h && _fence == "" && /^[ \t]*\|/ { if (!in_t) { n++; in_t = 1 }; if (n == pick) { t = 1; next } }

@@ -51,7 +51,7 @@ gh_fail() { # gh_fail <kind> [<reason>]
   exit 4
 }
 command -v gh > /dev/null 2>&1 || gh_fail gh-missing
-err=$(mktemp) || exit 1
+err=$(tf_mktemp) || exit 1
 trap 'rm -f "$err"' EXIT
 if ! me=$(gh api user --jq .login 2> "$err"); then
   # Only what gh says about signing in counts as not signed in: offline,

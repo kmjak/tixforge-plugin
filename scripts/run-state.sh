@@ -124,7 +124,7 @@ valid_status() {
 # put <file> <field> <value>: rewrite one row of the header table.
 put() {
   local tmp
-  tmp=$(mktemp) || exit 1
+  tmp=$(tf_mktemp) || exit 1
   awk -F'|' -v k="$2" -v v="$3" '
     { key = $2; gsub(/^[ \t]+|[ \t]+$/, "", key) }
     !done && key == k { printf "| %-7s | %-34s |\n", k, v; done = 1; next }
@@ -250,7 +250,7 @@ mode_of() {
 # add_row <state.md> <field> <value>: a header row before Updated.
 add_row() {
   local tmp
-  tmp=$(mktemp) || exit 1
+  tmp=$(tf_mktemp) || exit 1
   awk -F'|' -v k="$2" -v v="$3" '
     { key = $2; gsub(/^[ \t]+|[ \t]+$/, "", key) }
     !done && key == "Updated" { printf "| %-7s | %-34s |\n", k, v; done = 1 }
@@ -528,7 +528,7 @@ case $cmd in
       i=$((i + 1))
     done
     mkdir -p "$(dirname "$hist")"
-    tmp=$(mktemp) || exit 1
+    tmp=$(tf_mktemp) || exit 1
     # Section n (1-based in STATE_SECTIONS) moves when n >= from, except the
     # Implementation Log (4) with --keep-log. Text goes in through ENVIRON:
     # awk -v would turn the \t of C:\temp into a tab.
@@ -619,7 +619,7 @@ case $cmd in
       exit 0
     fi
     if [ "$from" -lt 3 ]; then
-      tmp=$(mktemp) || exit 1
+      tmp=$(tf_mktemp) || exit 1
       v2_step "$f" write > "$tmp" || {
         rm -f "$tmp"
         exit 1
@@ -746,7 +746,7 @@ case $cmd in
     }
     # The note goes after the section's last line that is not blank. Text
     # goes in through ENVIRON (-v and operands would read its backslashes).
-    tmp=$(mktemp) || exit 1
+    tmp=$(tf_mktemp) || exit 1
     TF_NOTE="> $(msg gate_auto_pass "$(user_lang "$top")")" awk "$_section_awk"'
       function flush() { if (on) { printf "%s", body; if (body != "") print ""; print ENVIRON["TF_NOTE"]; print ""; on = 0; body = ""; blanks = ""; found = 1 } }
       { h = heading_index($0) }

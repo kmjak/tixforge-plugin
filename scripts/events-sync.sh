@@ -248,7 +248,7 @@ unlock() { [ "$(cat "$lock/owner" 2> /dev/null)" = "$me" ] && rm -rf "$lock"; }
 # send_all: send batches until nothing is left (0) or one fails (1).
 send_all() {
   local from res covered events code body
-  body=$(mktemp) || return 1
+  body=$(tf_mktemp) || return 1
   while :; do
     from=$(sent)
     [ "$from" -lt "$(lines)" ] || break
