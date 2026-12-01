@@ -6,7 +6,7 @@
 
 `bash <scripts>/pr-status.sh <PR URL>` を実行する。1 行目が判定、2 行目以降が詳細。`.tixforge/config.yml` の `review.required` と合わせて進む：
 
-- `merged` → `## PR` に結果を追記し、`Status: done` にする。`references/github/close.md` を Read し、その「完了」を行う。
+- `merged` → `## PR` に結果を追記し、`Status: done` にする。`references/github/close.md` を Read し、その「完了」を行う。完了を伝える報告の最後に、「次のチケットは `/clear` してから始めると、この run の文脈を持ち越さずに済みます」と 1 行添える（勧めるだけで、待たない。同じセッションで続けると、前の run の文脈を毎ターン読み直すため）。
 - `approved` → `## PR` に結果を追記し、`Status: pr:ready-to-merge` にして止まる。マージはユーザーが行う。マージ後に `/tixforge:dev <ticket-id>` で再開すると `done` になると伝える。
 - `ready`（Approve は無いが、CI 成功・コンフリクトなし）→
   - `review.required: false` なら `approved` と同じく `pr:ready-to-merge` にする。
