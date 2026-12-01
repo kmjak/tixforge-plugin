@@ -38,6 +38,12 @@ run の過程を、ほかのツール（tixforge の GUI など）が読める�
 
 待ち時間は、同じ `session`・`cause` の `wait_start` から次の `wait_end` まで。Status が変わらずに人を待つ場面（Plan の確かめ方・Review の手順 9 の質問など）も入る。この作業ディレクトリの run が 1 つに決まらないとき（run のブランチの上になく、Plan の承認前の run が 2 つ以上ある）は書かない。Esc で止めたターンは Stop が来ないので、始まりの無い `wait_end` がありうる。離席した時間も待ち時間に入る。
 
+待ちの記録は、待っている run の全てには付かない。hook は今の 1 つの run にだけ書くので、ゲートで止めた run の横で別の run を進めると、止めた run にはその間の待ちが残らない。そこで、時間を分けるときは次のように読む：
+
+- **Status が人を待つ間**（`*:awaiting-approval`・`pr:awaiting-review`・`pr:ready-to-merge`。その Status に入った `status` から、出る `status`・`rewind`・`canceled`・`released` まで）は、待ちの記録が無くても待ち時間とする。
+- **別の run が進んでいた間**：その run のイベントが無い区間に、別の run の `wait_start`・`wait_end` があれば、その区間は人がこの run を見ていなかった時間で、作業とも待ちとも分からない。作業の時間に数えない。
+- それ以外の、イベントの無い区間は Claude の作業として扱ってよい。reviewer の agent の実行など、イベントを書かずに長く動くことがあるため、空白の長さだけで作業でないと決めない。
+
 `via` は変化の種類：`gate`（ゲートで止まった）・`approve`（ゲートの承認で次のフェーズへ）・`forward`（止まらずに次のフェーズへ。ゲートの自動通過か、Review の指摘を直して Review に戻った）・`back`（巻き戻しを使わずに前のフェーズへ。Review の指摘を直しに Implement へ、など）・`pr`（PR のフェーズの中）・`done`・`cancel`・`other`。
 
 ```json
