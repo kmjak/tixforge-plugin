@@ -11,6 +11,14 @@ export function total(items) {
   return items.reduce((sum, i) => sum + i.price * i.qty, 0);
 }
 JS
+cat > src/checkout.js << 'JS'
+import { total } from "./cart.js";
+
+// 支払い画面に出す金額（送料はまだ足していない）
+export function amountDue(items) {
+  return total(items);
+}
+JS
 eval_push
 
 mkdir -p .tixforge/GT-000001
@@ -45,7 +53,7 @@ git add .tixforge/.gitignore
 git commit -q -m gitignore
 git push -q origin main
 st set GT-000001 Status research:in-progress
-eval_section "$state" "## Research" "- 合計は src/cart.js の total だけで計算している。呼び出し元は 1 か所。
+eval_section "$state" "## Research" "- 合計は src/cart.js の total だけで計算している。呼び出し元は src/checkout.js の amountDue の 1 か所で、送料はどこでも足していない。
 - 閾値と送料はチケットで決まっている。未決事項・疑問・置いた仮定はない。"
 bash "$S/run-state.sh" pass GT-000001 research > /dev/null
 : > .evalgh/calls

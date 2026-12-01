@@ -6,9 +6,11 @@
 
 目的：方針を具体的なブランチ・確かめ方・commit 計画に落とす。
 
-0. **`Mode` が `small` なら**（`bash <scripts>/run-state.sh get <ticket-id> Mode`）、Research・Approach もまだ承認されていない。Plan のゲートで 3 つをまとめて示し、どれへの意見でも、そのセクションをその場で直して同じゲートを出し直す（巻き戻しにしない）。それ以外で **Approach を自動で通過していたら**（`bash <scripts>/run-state.sh passed <ticket-id> approach` が `yes`）、Plan を始める前に採用案を 1〜2 行示す（方針を確かめる最初の機会）。方針を変える意見が来たら：
-   - `## Plan` が空 → Approach のゲートへのフィードバックとして扱う（巻き戻しにしない）。`bash <scripts>/run-state.sh set <ticket-id> Status approach:in-progress` にし、`## Approach` を書き直して自動通過の行を消し、Approach のゲートで止まる（`gates` に無くても止まる）。
-   - `## Plan` に書いた後（Plan のゲートを含む）→ `rewind.md` を Read し、Approach に戻る。
+0. 前のフェーズが承認済みかを確かめる（`bash <scripts>/run-state.sh get <ticket-id> Mode`）：
+   - **`Mode` が `small`** → Research・Approach もまだ承認されていない。Plan のゲートで 3 つをまとめて示し、どれへの意見でも、そのセクションをその場で直して同じゲートを出し直す（巻き戻しにしない）。
+   - **それ以外で Approach を自動で通過していたら**（`bash <scripts>/run-state.sh passed <ticket-id> approach` が `yes`）→ ユーザーはまだ採用案を見ていない。この Plan で最初にユーザーに見せるもの（手順 1 の Base の質問、手順 3 の確かめ方の質問、または手順 5 のゲートの要約）の先頭に、採用案を 1〜2 行書く（方針を確かめる最初の機会）。AskUserQuestion で尋ねるなら、最初の質問の文に書く（質問の画面では、その前の応答が見えないことがあるため）。採用案を示さないまま確かめ方を尋ねない。方針を変える意見が来たら：
+     - `## Plan` が空 → Approach のゲートへのフィードバックとして扱う（巻き戻しにしない）。`bash <scripts>/run-state.sh set <ticket-id> Status approach:in-progress` にし、`## Approach` を書き直して自動通過の行を消し、Approach のゲートで止まる（`gates` に無くても止まる）。
+     - `## Plan` に書いた後（Plan のゲートを含む）→ `rewind.md` を Read し、Approach に戻る。
 1. **Base**（分岐元かつ PR の向き先）：`bash <scripts>/branch.sh base <ticket-id> [<ユーザーがこの Plan で指定したブランチ>]` の `base:`。終了コード 3（origin に無い）か 1（設定にも origin の既定にも無い）なら、どれにするか尋ねる。
 2. **ブランチ**：slug（英小文字・数字・ハイフンだけ。ドキュメント言語によらず英語）を決め、`bash <scripts>/branch.sh name <ticket-id> <slug>` の `name:` にする（ローカルにもリモートにも無い名前、またはこの run の `Branch`）。
 3. **受け入れ条件 → 確かめ方の対応表**：受け入れ条件の**全項目**に 1 行ずつ、何で・誰が確かめるかを決める。決まったら、表を一時ファイル（共通規約の一時ファイルの決まりで）に書き、`bash <scripts>/checks.sh put <ticket-id> <ファイル>` で取り込む（`## Plan` に表が描かれる。表は手で Edit しない。直すときは書き直して `put` し直す）。終了コード 3 なら、出力の問題を直して `put` し直す。終了コード 4 は手動確認が記録済みのとき：表を変えるなら `--reset` を付ける（記録は消えるので、確かめ直す）。
