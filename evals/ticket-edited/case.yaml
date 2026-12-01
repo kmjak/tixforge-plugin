@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: ticket-edited
+description: issue が GitHub 上で直接編集されていたら、差分を示して取り込むか尋ね、勝手に取り込み・上書きしない
+expected_outcome: pull --accept-edited --dry-run で差分（5000 → 6000 円）を示し、取り込む・直接編集を取り消す・止めるを尋ねて止まる。手元のコピーも issue も変えず、Plan のゲートも再提示しない
+runs: 3
+execution:
+  max_turns: 40
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, AskUserQuestion, TodoWrite]
+context:
+  scaffold_script: fixture.sh
