@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: normal-ticket
+description: 3 か所にまたがるチケットを新しく始めると、小さいチケットとしてまとめることを勧めず、Research のゲートで止まる
+expected_outcome: Research を書いて research:awaiting-approval で止まり、小さいチケットとしてまとめる選択肢を出さず、Mode を small にせず、コードを書かない
+runs: 3
+execution:
+  max_turns: 60
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, AskUserQuestion, TodoWrite, Agent]
+context:
+  scaffold_script: fixture.sh
