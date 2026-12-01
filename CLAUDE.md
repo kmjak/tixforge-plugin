@@ -13,7 +13,7 @@ make fmt                                  # shfmt で整形（設定は .editorc
 ```
 
 - CI（`.github/workflows/test.yml`）は、lint と 4 つのテストを回し、テストは gawk・mawk・macOS（bash 3.2 と BWK awk）のそれぞれで動かす。ブランチルールで必須にするのは `result` だけ。
-- スクリプトのテストは `tests/scripts/<名前>.test.sh` に 1 スクリプト 1 ファイルで書き、共通の準備（一時リポジトリ・gh のスタブ・よく使う run）は `tests/scripts/lib.sh` に置く。各ファイルは単独で動く（前のファイルの状態に頼らない）。`tests/scripts.test.sh` が並列にまとめて回し、`bash tests/scripts.test.sh run-state` のように名前で絞れる。jq が要る。`json-get.test.sh` は jq があれば、`json_get` を jq の結果とも突き合わせる。
+- スクリプトのテストは `tests/scripts/<名前>.test.sh` に 1 スクリプト 1 ファイルで書き、共通の準備（一時リポジトリ・gh のスタブを PATH に置く・よく使う run）は `tests/scripts/lib.sh` に置く。gh のスタブそのものは `tests/gh-stub.sh`（plugin の eval からも使うため）。各ファイルは単独で動く（前のファイルの状態に頼らない）。`tests/scripts.test.sh` が並列にまとめて回し、`bash tests/scripts.test.sh run-state` のように名前で絞れる。jq が要る。`json-get.test.sh` は jq があれば、`json_get` を jq の結果とも突き合わせる。
 
 ## 構成
 
