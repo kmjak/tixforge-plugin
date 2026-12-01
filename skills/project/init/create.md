@@ -8,6 +8,7 @@
 
 10. **作るもの**：`.tixforge/config.yml` に、`references/config.md` の `ticket.tracker`（Phase 4 で書く）と `events.endpoint`（任意。init では尋ねない）以外の全てのキーがそろったことを確かめる（足りなければ Phase 2 の該当の手順に戻る）。次を一覧で提示してから作る（既にあるものは作らない・上書きしない）：
     - `docs/context/`（中身は「context」）、`docs/context/commit.md`（「commit 規約」）、`docs/context/frontend.md`（フロントエンドがあり、今決めるときだけ。「context」のフロントエンドの設計）
+    - `.claude/settings.json` への追記（チームで使うときだけ。手順 12 の「チームで使う設定」）
 11. **context**：`docs/context/` に（`commit.md` 以外の）ファイルが既にある場合は、作り方を尋ねずに既存の内容を読み、足りない点を提案するにとどめる（上書きしない）。無い場合は、作り方を選んでもらう：
     - **対話で作る** — 下記「対話で作る場合」の手順で、各項目の内容をユーザーと一緒に決めて `docs/context/overview.md` を書く。
     - **まとめて渡す** — アプリの説明を全部書いてもらい（手順 3（`init/config.md`）で説明をもらっていれば、それを示して足すことがあるか尋ねる）、下記「まとめて渡す場合」の手順で `docs/context/overview.md` を書く。手順 3 の説明の原文がこの会話に無ければ（中断や compact の後）、もう一度書いてもらう（要約を原文として扱わない）。
@@ -61,3 +62,5 @@
     - **取り込む・`CLAUDE.md` が無い** — 見出し（ドキュメント言語。例「# プロジェクトの context」）と `@<パス>` の行だけで新しく作る。
     - **取り込む・`CLAUDE.md` がある** — 既存の内容は一切変えず、**末尾に**見出しと `@<パス>` の行を追記する。追記する差分を示し、確認を得てから書く（上書きはしない）。
     - **取り込まない** — 何もしない。
+
+    **チームで使う設定**：続けて `bash <scripts>/project-settings.sh check` を実行する。`marketplace: same` で `plugin:` が `on` か `off` なら何もしない（`off` はチームが止めたもの。変えない）。それ以外は「チームで使う（推奨。メンバーは clone の後に `install:` の 1 行を 1 回実行するだけで tixforge が使える）」「自分だけで使う」を尋ねる。チームで使うなら、足すキー（`extraKnownMarketplaces` の `tixforge` と `enabledPlugins` の `tixforge@tixforge`。他のキーは変えない）を示して確認を得てから `bash <scripts>/project-settings.sh apply` を実行する。`marketplace: other`（別の場所を指す `tixforge` がある）は変えずにそう伝える。終了コード 3（`.claude/settings.json` が JSON として読めない）・4（jq が無い）なら、出力を示し、書かずに先へ進む（後で `/tixforge:project update` から足せる）。
