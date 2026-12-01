@@ -11,6 +11,7 @@
    - **v2 の LT を issue に移す**
    - **テンプレートと Actions を最新にする**
    - **フロントエンドの設計を決める・見直す**
+   - **チームで使う設定を足す**（`.claude/settings.json` に tixforge の marketplace と有効化を書く）
 2. 選んだものの手順（Phase 2 の下記）に進む。書いたファイルは commit しない（一覧で示し、commit するかはユーザーに任せる。commit するなら `docs/context/commit.md` の規約に従う）。
 
 ## Phase 2 — 変更（ゲート）
@@ -22,6 +23,10 @@
 - `references/frontend-design.md` を Read し、その手順で決める（`docs/context/frontend.md` に節があるパッケージは、変える軸だけを尋ねる）。合意を得たら `docs/context/frontend.md` に書く。
 - 書いた後、dev を始める前に Base のブランチへ commit・push するよう伝える（commit しないまま dev を始めると、チケットのブランチに入り、その PR の変更になるため）。`CLAUDE.md` が `@docs/context/overview.md` を取り込んでいて、`@docs/context/frontend.md` が無ければ、足すか尋ねる（init の「CLAUDE.md」と同じ書き方）。
 - 進行中の run があれば、その Approach は前の設計のままなので、合わせるなら `/tixforge:dev rewind <id>` で Approach に戻せることを伝える。
+
+### チームで使う設定を足す
+
+- init の手順ファイル `<plugin>/skills/project/init/create.md` の手順 12 の「チームで使う設定」のとおりに行う（未読なら Read する）。足したら、メンバーへの案内（`install:` の 1 行）を示す。
 
 ### 設定の値を変える
 

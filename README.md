@@ -24,6 +24,8 @@ claude plugin install tixforge@tixforge
 
 セッションの中なら `/plugin marketplace add kmjak/tixforge-plugin` → `/plugin install tixforge@tixforge`。次に起動するセッションから使える。更新は `claude plugin marketplace update tixforge` → `claude plugin update tixforge@tixforge`（`version` を上げたリリースだけが届く）。
 
+チームで使うなら、`/tixforge:project init`（後からなら `update`）がプロジェクトの `.claude/settings.json` に tixforge の marketplace と有効化を書く。commit した後、メンバーがそのフォルダを信頼すると、最初のセッションで marketplace が自動で登録される（`marketplace add` は要らない）。plugin 本体は自動では入らないので、clone ごとに 1 回 `claude plugin install tixforge@tixforge --scope project` を実行する（入れるまでは `/plugin` のエラー欄に「isn't installed here」と出る）。
+
 plugin には、スキル 3 つ・Review 用の agent 2 つ（`tixforge:reviewer`・`tixforge:quality-reviewer`）・hook 2 つ（下記「hook」）・パネルの mod が入っている。個別に導入・登録するものは無い。
 
 ## v2 からの移行
