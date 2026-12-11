@@ -17,7 +17,7 @@ cwd=$(printf '%s' "$input" | sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\
 top=$(git rev-parse --show-toplevel 2> /dev/null) || exit 0
 branch=$(git symbolic-ref --short -q HEAD 2> /dev/null || true)
 
-# The run on this branch, or the runs before Implement (no branch yet).
+# The run on this branch, or the runs with no branch yet.
 # Remind of it when there is one; with several, the user says which.
 runs=$(current_runs "$top" "$branch")
 run=""

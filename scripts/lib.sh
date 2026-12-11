@@ -550,8 +550,9 @@ each_run() {
 }
 
 # current_runs <top> <branch>: the state.md of the open run on <branch>, or,
-# when no run is on it, of every open run before Implement (those have no
-# branch yet), one per line. Prints nothing when there is neither. v2's
+# when no run is on it, of every open run with no branch yet, one per line:
+# before Implement, or in Implement before its branch is made (Plan writes
+# Branch, Implement makes the branch). Prints nothing when there is neither. v2's
 # local runs (LT-) are not runs to go on with: they wait for the migration.
 current_runs() {
   local id st br early=""
@@ -563,8 +564,10 @@ current_runs() {
       state_file "$id" "$1"
       return 0
     fi
-    is_early_status "$st" && early="${early}$(state_file "$id" "$1")
+    if is_early_status "$st" || { case $st in implement:*) true ;; *) false ;; esac && ! git -C "$1" show-ref --verify -q "refs/heads/$br" 2> /dev/null; }; then
+      early="${early}$(state_file "$id" "$1")
 "
+    fi
   done << EOF
 $(each_run "$1")
 EOF
