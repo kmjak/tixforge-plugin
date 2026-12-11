@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.9.0](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.8.1...tixforge--v3.9.0) (2026-12-11)
+
+
+### Features
+
+* register tixforge in the project's .claude/settings.json for teams ([#122](https://github.com/kmjak/tixforge-plugin/issues/122)) ([5d2c195](https://github.com/kmjak/tixforge-plugin/commit/5d2c1950c7c0ee4cf1c47d283f38977a2966341c))
+
+
+### Bug Fixes
+
+* give mktemp a template so scripts run in the macOS sandbox ([#113](https://github.com/kmjak/tixforge-plugin/issues/113)) ([4aca9e4](https://github.com/kmjak/tixforge-plugin/commit/4aca9e401b8f07787f6efd3e2c853dcefddd1df3))
+* show the auto-passed approach in the first thing Plan shows the user ([#118](https://github.com/kmjak/tixforge-plugin/issues/118)) ([0fd4cf9](https://github.com/kmjak/tixforge-plugin/commit/0fd4cf9ca3fa6adce37df261903e4255279fac4e))
+* stop pipes ending in grep -q from failing under pipefail ([#124](https://github.com/kmjak/tixforge-plugin/issues/124)) ([1352370](https://github.com/kmjak/tixforge-plugin/commit/13523706067753c635eb6887c741653c0b21484c))
+
 ## [3.8.1](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.8.0...tixforge--v3.8.1) (2026-12-01)
 
 
