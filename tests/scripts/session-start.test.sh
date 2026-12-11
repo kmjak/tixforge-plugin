@@ -32,6 +32,15 @@ bash "$scripts/run-state.sh" set GT-000901 Status implement:in-progress > /dev/n
 git switch -q main
 out=$(printf '{"source":"compact","cwd":"%s"}' "$repo" | bash "$scripts/session-start.sh")
 eq "" "$out" "no run on main"
+# Just after the Plan gate: implement:in-progress with Branch written, but
+# the branch is not made yet (Implement makes it).
+bash "$scripts/run-state.sh" set GT-000901 Branch GT-000901-not-yet > /dev/null
+out=$(printf '{"source":"compact","cwd":"%s"}' "$repo" | bash "$scripts/session-start.sh")
+has "run GT-000901" "$out" "implement before its branch is made: reminded on main"
+has "skills/dev/phase/implement.md" "$out" "implement before its branch is made: the phase file"
+bash "$scripts/run-state.sh" set GT-000901 Branch — > /dev/null
+out=$(printf '{"source":"compact","cwd":"%s"}' "$repo" | bash "$scripts/session-start.sh")
+has "run GT-000901" "$out" "implement with no Branch: reminded"
 bash "$scripts/run-state.sh" set GT-000901 Status approach:in-progress > /dev/null
 out=$(printf '{"source":"compact","cwd":"%s"}' "$repo" | bash "$scripts/session-start.sh")
 has "run GT-000901" "$out" "the only run before Implement, with no branch yet"
