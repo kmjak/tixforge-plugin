@@ -9,7 +9,7 @@
   3. `bash <scripts>/issue-sync.sh pull <番号> <ファイル>` で取ってき直す。
   4. 控えた変更を当て直し、全文と差分を示してもう一度合意を得てから push する。
 - **終了コード 4**（GitHub 上で直接編集された）：`bash <scripts>/issue-sync.sh pull <番号> <ファイル> --accept-edited --dry-run` で差分を示し、取り込むか尋ねる。
-  - 取り込むなら、自分の変更を控えてから `pull <番号> <ファイル> --accept-edited` で取り込み、変更を当て直して合意を得てから `bash <scripts>/issue-sync.sh push <番号> <ファイル> --force` で書き戻す（`--accept-edited` は手元を作り直すだけで issue のハッシュは古いままなので、`--force` なしでは同じ理由で止まる）。
+  - 取り込むなら、自分の変更を控えてから `pull <番号> <ファイル> --accept-edited` で取り込み、変更を当て直して合意を得てから `bash <scripts>/issue-sync.sh push <番号> <ファイル>` で書き戻す（`--force` を付けない。取り込んだ後に誰かが書き込んでいれば、終了コード 5 で止まって上書きしない）。
   - 取り込まないなら止まる（直接編集した人に確認する）。
 - **終了コード 3**（tixforge の目印が無い）：`fetch.md` の `no-markers` と同じく、issue の本文を示し、「手元の内容で issue を上書きする（`push … --force`。目印とハッシュも戻り、issue の今の本文は消える）」「止める」を尋ねる。
 - 他の終了コード（gh の失敗など）なら、出力を示して止まる。

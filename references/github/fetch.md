@@ -11,7 +11,7 @@
 4. **判定ごとに取ってくる**（開いているチケット）。dev（`snapshot.md`）で `check` の `base` が `changed`（手元に書き戻していない変更がある）なら、取ってくる前に差分を示し、「書き戻す」（`sync.md`）か「捨てる」（そのまま取ってくる）かを尋ねる。`snapshot.md` が無く v2 の `ticket.md` があるときも同じく、差分を示して「移して取ってくる」か「止める」かを尋ねる（止めたら、残したい変更を `/tixforge:ticket edit` で issue に入れてから、もう一度始めるよう伝える）。`base` と `remote` が両方 `changed` なら、差分に issue 側の変更も混ざることを添える。edit（`editing.md`）は下の「編集の続き」に従う。差分は `pull … --dry-run` で出す（判定が `edited` なら `--accept-edited --dry-run`、`no-markers` なら下の `no-markers` の扱いに従う）。
    - **`in-sync`・`no-hash`** → `bash <scripts>/issue-sync.sh pull <番号> <ファイル>`。出力の `moved:` の行（v2 のコピーを移した知らせ）は判定に含めない。それ以外の出力が `unchanged`・`created` 以外なら、何が変わったかを一行で伝え、呼び出し元に「変更あり」として返す（進行中の run があれば、呼び出し元が `references/ticket-changed.md` でフェーズを戻すか判断する）。
    - **`edited`**（GitHub 上で直接編集された）→ `bash <scripts>/issue-sync.sh pull <番号> <ファイル> --accept-edited --dry-run` の差分を示し、AskUserQuestion で尋ねる：
-     - **取り込む（推奨）** — `bash <scripts>/issue-sync.sh pull <番号> <ファイル> --accept-edited` で手元を作り直し、`bash <scripts>/issue-sync.sh push <番号> <ファイル> --force` でハッシュを付け直す（`tixforge:out-of-sync` も外れる）。以降は「変更あり」として扱う。
+     - **取り込む（推奨）** — `bash <scripts>/issue-sync.sh pull <番号> <ファイル> --accept-edited` で手元を作り直し、`bash <scripts>/issue-sync.sh push <番号> <ファイル>`（`--force` を付けない）でハッシュを付け直す（`tixforge:out-of-sync` も外れる）。終了コード 5 なら、その間に誰かが書き込んだので、もう一度取ってくる。以降は「変更あり」として扱う。
      - **直接編集を取り消す** — `check` の `local` が `same` のとき**だけ**出す（手元のコピーが tixforge が最後に書いた版と同じ＝最新の正しい版）。`bash <scripts>/issue-sync.sh push <番号> <ファイル> --force` で手元の内容に戻す。`differs`・`missing` のときは、手元が古い可能性があるので出さない。
      - **止める** — 何もせずに止める（直接編集した人に確認する）。
    - **`no-markers`**（tixforge の目印が無い）→ 取り込まない。本文を示し、次のどちらかを尋ねる：

@@ -75,13 +75,22 @@ eq 4 $? "pull refuses an edited issue"
 before=$(cat .tixforge/GT-000042/ticket.md)
 is pull 42 .tixforge/GT-000042/ticket.md --accept-edited --dry-run | grep -q '直接編集' && ok || ng "dry run shows the diff"
 eq "$before" "$(cat .tixforge/GT-000042/ticket.md)" "dry run does not write"
-is pull 42 .tixforge/GT-000042/ticket.md --accept-edited | grep -q '直接編集' && ok || ng "pull --accept-edited shows the diff"
 is push 42 .tixforge/GT-000042/ticket.md > /dev/null 2>&1
 eq 4 $? "push refuses an edited issue"
-out=$(is push 42 .tixforge/GT-000042/ticket.md --force)
-has "updated" "$out" "push --force rehashes"
+is pull 42 .tixforge/GT-000042/ticket.md --accept-edited | grep -q '直接編集' && ok || ng "pull --accept-edited shows the diff"
+# Someone else writes with tixforge between the pull and the push: the lock
+# holds, as push needs no --force after --accept-edited.
+cp "$GH_DIR/issue-42.json" "$tmp/issue42-edited.json"
+sed 's/ログインしたい/ログインしたい（他の人）/' "$tmp/draft.md" > "$tmp/other.md"
+is body "$tmp/other.md" > "$tmp/other-body"
+issue 42 "ログイン" "$tmp/other-body" OPEN "" '[{"name":"tixforge:out-of-sync"}]'
+is push 42 .tixforge/GT-000042/ticket.md > /dev/null 2>&1
+eq 5 $? "after --accept-edited, push refuses an issue someone wrote to since"
+cp "$tmp/issue42-edited.json" "$GH_DIR/issue-42.json"
+out=$(is push 42 .tixforge/GT-000042/ticket.md)
+has "updated" "$out" "after --accept-edited, push rehashes without --force"
 has "removed label: tixforge:out-of-sync" "$out" "push removes out-of-sync"
-eq "base: same remote: same" "$(is check 42 .tixforge/GT-000042/ticket.md | grep '^base:\|^remote:' | paste -sd' ' -)" "after --accept-edited and push --force: same, same"
+eq "base: same remote: same" "$(is check 42 .tixforge/GT-000042/ticket.md | grep '^base:\|^remote:' | paste -sd' ' -)" "after --accept-edited and push: same, same"
 eq in-sync "$(is check 42 | sed -n 1p)" "in sync after adopting"
 
 # Local edit (/tixforge:ticket edit) then push.
