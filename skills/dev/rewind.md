@@ -8,6 +8,7 @@
    - 無ければ、戻す run が無いことを伝えて止まる（`/tixforge:dev <ticket-id>` で始められる）。
    - `Status` が `done`・`canceled` なら拒否する。
 2. **今の状態を示す**：`Status`、書かれているセクション、`Branch` にブランチがあればその commit（`git log --oneline <Base>..<Branch>`）と未コミットの変更の有無、リモートブランチ（`git ls-remote --heads origin <Branch>`）と開いている PR（`gh pr list --head <Branch> --state open`）。
+   - `Branch` は Plan で書き、ブランチは Implement で作るので、ヘッダにあってもブランチがまだ無いことがある。先に `git show-ref --verify -q refs/heads/<Branch>` で確かめ、無ければ「ブランチはまだ作られていない」と示して `git log` と未コミットの変更の確認を飛ばす（`git log` が失敗するため）。手順 5 のブランチの扱いも尋ねない。
 
 ## Phase 2 — 戻り先の選択
 
