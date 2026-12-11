@@ -40,7 +40,9 @@
 # pull records the hash of the issue's ticket next to the file (.<name>.hash);
 # push refuses (exit 5) when the issue has changed since, i.e. someone wrote
 # to it (with tixforge, or directly when the body has no hash line) after
-# this copy was fetched. create prints number, url and id.
+# this copy was fetched. push writes back an edited issue (no exit 4) when
+# the copy was pulled from it as it is now (--accept-edited), so the lock
+# still holds without --force. create prints number, url and id.
 # push --keep-original first posts the current body as a comment (adopt).
 # pull into a missing snapshot.md first moves v2's working copy there
 # (ticket.md and .issue-hash next to it), so the diff shows what changed
@@ -336,7 +338,9 @@ case $cmd in
         echo "no-markers: issue #$n の本文に tixforge の目印がありません（--force で上書き）" >&2
         exit 3
       } ;;
-      edited) [ -n "$force" ] || {
+      # A copy taken from this very edit (pull --accept-edited) may write
+      # back: its .<name>.hash is the issue's hash as it is now.
+      edited) [ -n "$force" ] || { [ -f "$(hashfile "$file")" ] && [ "$(cat "$(hashfile "$file")")" = "$(issue_hash)" ]; } || {
         echo "edited: issue #$n は GitHub 上で直接編集されています（--force で上書き）" >&2
         exit 4
       } ;;
