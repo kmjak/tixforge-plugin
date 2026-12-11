@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.9.2](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.9.1...tixforge--v3.9.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* check the branch exists before rewind lists its commits ([#127](https://github.com/kmjak/tixforge-plugin/issues/127)) ([9bb9b9d](https://github.com/kmjak/tixforge-plugin/commit/9bb9b9d7b510f2bbee24e662265eabb89e11d481))
+* remind of an Implement run whose branch is not made yet ([#129](https://github.com/kmjak/tixforge-plugin/issues/129)) ([d83a0f3](https://github.com/kmjak/tixforge-plugin/commit/d83a0f37e63e6135e1ecc052740d563bc40c98ee))
+
 ## [3.9.1](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.9.0...tixforge--v3.9.1) (2026-12-11)
 
 
