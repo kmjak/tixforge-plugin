@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.9.1](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.9.0...tixforge--v3.9.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* keep the overwrite lock when writing back a ticket edited on GitHub ([#125](https://github.com/kmjak/tixforge-plugin/issues/125)) ([b35768f](https://github.com/kmjak/tixforge-plugin/commit/b35768fb8414ff74ceeae1ea0559655bfa04dfee))
+
 ## [3.9.0](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.8.1...tixforge--v3.9.0) (2026-12-11)
 
 
