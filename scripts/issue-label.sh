@@ -64,7 +64,7 @@ if [ "${1:-}" = setup ]; then
   have=$(gh label list --limit 200 --json name --jq '.[].name') || exit $?
   made=""
   while IFS="$(printf '\t')" read -r name color; do
-    printf '%s\n' "$have" | grep -qx "$name" && continue
+    printf '%s\n' "$have" | grep -x "$name" > /dev/null && continue
     if [ -n "$dry" ]; then
       printf '%s\t%s\n' "$name" "$(label_desc "$name")"
       continue

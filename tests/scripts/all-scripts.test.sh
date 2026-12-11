@@ -18,4 +18,10 @@ eq "" "$bad" "no \$var directly followed by a non-ASCII character"
 bad=$(grep -nE '(^|[^_[:alnum:]])mktemp( |\)|$)' "$scripts"/*.sh | grep -v 'XXXXXX' | grep -vE '^[^:]*:[0-9]+:[[:space:]]*#' || true)
 eq "" "$bad" "every mktemp has a template (tf_mktemp)"
 
+# grep -q exits at the first match; the command before it in the pipe can
+# then die of SIGPIPE, and under pipefail the whole pipe reads as "no match"
+# (a CI flake of issue-label.sh setup). Send grep's output to /dev/null.
+bad=$(grep -nE '\|[[:space:]]*grep[[:space:]]+-[A-Za-z]*q' "$scripts"/*.sh | grep -vE '^[^:]*:[0-9]+:[[:space:]]*#' || true)
+eq "" "$bad" "no grep -q at the end of a pipe"
+
 done_file

@@ -166,7 +166,7 @@ closed_as() {
   # tixforge's comments open with an invisible mark (<!-- tixforge:closed -->,
   # <!-- tixforge:canceled -->), the words after it in the document
   # language; the English openings of v2 and of the Actions still count.
-  if [ "$reason" = NOT_PLANNED ] && printf '%s\n' "$comments" | grep -Eq '^(<!-- tixforge:canceled -->|Canceled by tixforge: )'; then
+  if [ "$reason" = NOT_PLANNED ] && printf '%s\n' "$comments" | grep -E '^(<!-- tixforge:canceled -->|Canceled by tixforge: )' > /dev/null; then
     echo canceled
     return
   fi
@@ -174,7 +174,7 @@ closed_as() {
     by_pr=$(gh issue view "$1" --json closedByPullRequestsReferences --jq '.closedByPullRequestsReferences | length' 2> /dev/null || echo 0)
     by_commit=$(gh api "repos/{owner}/{repo}/issues/$1/events" \
       --jq '[.[] | select(.event == "closed")] | last | .commit_id // ""' 2> /dev/null || true)
-    if [ "${by_pr:-0}" != 0 ] || [ -n "$by_commit" ] || printf '%s\n' "$comments" | grep -Eq '^(<!-- tixforge:closed -->|Closed by tixforge)'; then
+    if [ "${by_pr:-0}" != 0 ] || [ -n "$by_commit" ] || printf '%s\n' "$comments" | grep -E '^(<!-- tixforge:closed -->|Closed by tixforge)' > /dev/null; then
       echo completed
       return
     fi
@@ -205,7 +205,7 @@ case $cmd in
     [ $# -eq 1 ] || usage
     # The title is line 1 ("# <id>: <title>"); anything else there (the
     # template's header comment copied in, say) would become the title.
-    head -1 "$1" | grep -q '^# ' || {
+    head -1 "$1" | grep '^# ' > /dev/null || {
       echo "the draft's first line is not \"# <ticket-id>: <title>\": $(head -1 "$1")" >&2
       exit 2
     }
