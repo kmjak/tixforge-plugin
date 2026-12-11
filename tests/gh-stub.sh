@@ -23,6 +23,9 @@ while [ $# -gt 0 ]; do
   esac
 done
 set -- "${args[@]}"
+# Without --jq, print the JSON as it is (gh prints a table; the tests and
+# evals only need the content).
+[ -n "$jqf" ] || jqf=.
 case "$1 $2" in
   "issue view") jq -r "$jqf" "$GH_DIR/issue-$3.json" ;;
   "pr list") jq -r "$jqf" "$GH_DIR/prs.json" 2> /dev/null || jq -rn "[] | $jqf" ;;
