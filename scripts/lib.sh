@@ -41,7 +41,7 @@ ensure_workspace() {
 # ids any more: ticket-id.sh normalize refuses them with the migration.
 # shellcheck disable=SC2034 # used by ticket-id.sh
 ID_PAD=6
-is_ticket_id() { printf '%s\n' "$1" | grep -Eq '^GT-(0[0-9]{5}|[1-9][0-9]{5,})$'; }
+is_ticket_id() { printf '%s\n' "$1" | grep -E '^GT-(0[0-9]{5}|[1-9][0-9]{5,})$' > /dev/null; }
 # lt_info <folder>: what v2 left in a .tixforge/LT-* folder, as
 # "<run>\t<ticket>\t<reason>". run: the Status of state.md, "-" with no
 # state.md, "?" when it has no Status. ticket: open | canceled (in the
@@ -56,7 +56,7 @@ lt_info() {
   if [ -f "$d/ticket.md" ]; then
     h=$(awk '{ sub(/\r$/, "") } /^## / { exit } { print }' "$d/ticket.md")
     t=open
-    printf '%s\n' "$h" | grep -Eq '^Status: canceled[[:space:]]*$' && t=canceled
+    printf '%s\n' "$h" | grep -E '^Status: canceled[[:space:]]*$' > /dev/null && t=canceled
     r=$(printf '%s\n' "$h" | sed -n 's/^Reason: //p' | head -1 | tr '\t' ' ')
   fi
   printf '%s\t%s\t%s\n' "$run" "$t" "$r"

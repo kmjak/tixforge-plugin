@@ -379,7 +379,7 @@ case $cmd in
     out="" pick=0 first=""
     for tf in $(ls "$tdir" | sort -n); do
       o=$(parse_table "$tdir/$tf")
-      if printf '%s\n' "$o" | grep -q '^error: '; then
+      if printf '%s\n' "$o" | grep '^error: ' > /dev/null; then
         [ -n "$first" ] || first=$(printf '%s\n' "$o" | grep '^error: ' | head -1)
       else
         out=$o pick=$tf

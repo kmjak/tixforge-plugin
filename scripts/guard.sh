@@ -208,11 +208,11 @@ gh_pr_create_re="${seg_start}gh([[:space:]]+--?[A-Za-z][A-Za-z-]*(=[^[:space:]]+
 # `stash push` is local and dropped first.
 unquoted=$(printf '%s\n' "$cmd" | awk '{ if (sub(/\\$/, "")) printf "%s ", $0; else print }' | tr -d "\"'\\\\")
 norm=$(printf '%s\n' "$unquoted" | sed -E 's/stash[[:space:]]+push//g')
-has_word() { printf '%s\n' "$norm" | grep -Eq "(^|[^[:alnum:]_-])$1([^[:alnum:]_-]|$)"; }
+has_word() { printf '%s\n' "$norm" | grep -E "(^|[^[:alnum:]_-])$1([^[:alnum:]_-]|$)" > /dev/null; }
 
 is_pr_create=0
 precise_pr=0
-printf '%s\n' "$cmd" | grep -Eq "$gh_pr_create_re" && {
+printf '%s\n' "$cmd" | grep -E "$gh_pr_create_re" > /dev/null && {
   is_pr_create=1
   precise_pr=1
 }
@@ -221,7 +221,7 @@ if has_word gh && { { has_word pr && has_word create; } || { has_word api && has
 fi
 is_push=0
 precise_push=0
-printf '%s\n' "$cmd" | grep -Eq "$git_push_re" && {
+printf '%s\n' "$cmd" | grep -E "$git_push_re" > /dev/null && {
   is_push=1
   precise_push=1
 }
@@ -531,10 +531,10 @@ if [ $is_push -eq 1 ]; then
   wrap='((command|env|sudo|exec|eval|nohup|time|(ba|z)?sh[[:space:]]+-c)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*'
   push_seg_re="^[[:space:]]*${wrap}git([[:space:]]+(-C|-c)[[:space:]]+[^[:space:]]+|[[:space:]]+--?[A-Za-z][A-Za-z-]*(=[^[:space:]]+)?)*[[:space:]]+push([[:space:]]|$)"
   push_segs=$(printf '%s\n' "$unquoted" | tr ';&|(){}`' '\n\n\n\n\n\n\n\n' | grep -E "$push_seg_re" || true)
-  if [ -n "$push_segs" ] && printf '%s\n' "$push_segs" | sed -E 's/.*[[:space:]]push([[:space:]]|$)/ /' | grep -Eq "$force_re"; then
+  if [ -n "$push_segs" ] && printf '%s\n' "$push_segs" | sed -E 's/.*[[:space:]]push([[:space:]]|$)/ /' | grep -E "$force_re" > /dev/null; then
     deny "force push は禁止です（ブランチ ${branch}）。履歴の書き換えが本当に必要なら、ユーザー自身が ! git push --force-with-lease などで実行してください。"
   fi
-  printf '%s\n' "$norm" | grep -Eo 'push([[:space:]][^;&|]*)?' | grep -Eq "$force_re" \
+  printf '%s\n' "$norm" | grep -Eo 'push([[:space:]][^;&|]*)?' | grep -E "$force_re" > /dev/null \
     && force_note="（force push の可能性あり。コマンドを確認してください）"
 fi
 
@@ -558,7 +558,7 @@ if [ $precise_pr -eq 1 ] && [ -n "$issue" ]; then
     [ -f "$body_file" ] && haystack="$haystack
 $(cat "$body_file")"
   fi
-  if ! printf '%s\n' "$haystack" | grep -Eiq "(^|[^[:alnum:]_])(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+#${issue}([^0-9]|$)"; then
+  if ! printf '%s\n' "$haystack" | grep -Ei "(^|[^[:alnum:]_])(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+#${issue}([^0-9]|$)" > /dev/null; then
     deny "PR 本文に \"Closes #${issue}\" がありません。issue #${issue} を閉じる紐付けを本文に入れてから作成してください（--fill や本文なしでは作成できません）。"
   fi
 fi
