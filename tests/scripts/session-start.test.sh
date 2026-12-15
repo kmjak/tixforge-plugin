@@ -47,6 +47,14 @@ has "run GT-000901" "$out" "the only run before Implement, with no branch yet"
 bash "$scripts/run-state.sh" init GT-000902 > /dev/null
 out=$(printf '{"source":"compact","cwd":"%s"}' "$repo" | bash "$scripts/session-start.sh")
 has "複数" "$out" "several runs before Implement: ask which"
+# On a run's branch while another ticket waits at its Plan gate: both.
+git switch -q GT-000901-a
+bash "$scripts/run-state.sh" set GT-000901 Branch GT-000901-a > /dev/null
+bash "$scripts/run-state.sh" set GT-000901 Status implement:in-progress > /dev/null
+out=$(printf '{"source":"compact","cwd":"%s"}' "$repo" | bash "$scripts/session-start.sh")
+has "GT-000901 GT-000902" "$out" "the branch's run and a run with no branch yet: both, ask which"
+has "今のブランチの run" "$out" "says one is on this branch"
+git switch -q main
 has "GT-000901 GT-000902" "$out" "both are listed"
 rm -rf .tixforge/GT-000902
 bash "$scripts/run-state.sh" set GT-000901 Status implement:in-progress > /dev/null
