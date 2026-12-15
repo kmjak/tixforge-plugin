@@ -121,13 +121,27 @@ valid_status() {
   return 1
 }
 
+# A header row, "| <field> | <value> |" padded to the table's widths by
+# characters, not bytes: printf's %-34s counts bytes in bash, BWK awk and
+# mawk, so "—" (3 bytes) and Japanese values pulled the right "|" left.
+# Width counts UTF-8 lead bytes (C locale, so every awk counts the same).
+_row_awk='
+function row(k, v,   t, n) {
+  t = v; n = length(v) - gsub(/[\200-\277]/, "", t)
+  while (n++ < 34) v = v " "
+  printf "| %-7s | %s |\n", k, v
+}
+'
+# hrow <field> <value>: the same row from the shell.
+hrow() { LC_ALL=C awk -v k="$1" -v v="$2" "$_row_awk"'BEGIN { row(k, v) }'; }
+
 # put <file> <field> <value>: rewrite one row of the header table.
 put() {
   local tmp
   tmp=$(tf_mktemp) || exit 1
-  awk -F'|' -v k="$2" -v v="$3" '
+  LC_ALL=C awk -F'|' -v k="$2" -v v="$3" "$_row_awk"'
     { key = $2; gsub(/^[ \t]+|[ \t]+$/, "", key) }
-    !done && key == k { printf "| %-7s | %-34s |\n", k, v; done = 1; next }
+    !done && key == k { row(k, v); done = 1; next }
     { print }
     END { if (!done) exit 1 }' "$1" > "$tmp" || {
     rm -f "$tmp"
@@ -251,9 +265,9 @@ mode_of() {
 add_row() {
   local tmp
   tmp=$(tf_mktemp) || exit 1
-  awk -F'|' -v k="$2" -v v="$3" '
+  LC_ALL=C awk -F'|' -v k="$2" -v v="$3" "$_row_awk"'
     { key = $2; gsub(/^[ \t]+|[ \t]+$/, "", key) }
-    !done && key == "Updated" { printf "| %-7s | %-34s |\n", k, v; done = 1 }
+    !done && key == "Updated" { row(k, v); done = 1 }
     { print }' "$1" > "$tmp" && cat "$tmp" > "$1"
   rm -f "$tmp"
 }
@@ -379,8 +393,11 @@ case $cmd in
       printf '# Run: %s\n\n' "$1"
       printf '| %-7s | %-34s |\n' Field Value
       printf '|---------|------------------------------------|\n'
-      printf '| %-7s | %-34s |\n' Status research:in-progress \
-        Branch — Base — Updated "$(tf_now)" Format "$STATE_FORMAT"
+      hrow Status research:in-progress
+      hrow Branch —
+      hrow Base —
+      hrow Updated "$(tf_now)"
+      hrow Format "$STATE_FORMAT"
       old_ifs=$IFS
       IFS='|'
       for sec in $STATE_SECTIONS; do printf '\n## %s\n' "$sec"; done
