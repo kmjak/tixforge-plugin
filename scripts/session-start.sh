@@ -20,6 +20,18 @@ branch=$(git symbolic-ref --short -q HEAD 2> /dev/null || true)
 # The run on this branch, or the runs with no branch yet.
 # Remind of it when there is one; with several, the user says which.
 runs=$(current_runs "$top" "$branch")
+# A run on this branch hides the runs with no branch yet in current_runs.
+# Compacting at another ticket's Plan gate while on this branch's run is
+# possible, so add those runs too and let the user say which.
+what="ブランチをまだ作っていない run"
+if [ -n "$branch" ] && [ -n "$runs" ]; then
+  early=$(current_runs "$top" "" | grep -vxF "$runs" || true)
+  [ -z "$early" ] || {
+    runs="$runs
+$early"
+    what="今のブランチの run と、ブランチをまだ作っていない run"
+  }
+fi
 run=""
 [ -n "$runs" ] && [ "$(printf '%s\n' "$runs" | wc -l)" -eq 1 ] && run=$runs
 if [ -z "$run" ] && [ -n "$runs" ]; then
@@ -28,7 +40,7 @@ if [ -z "$run" ] && [ -n "$runs" ]; then
     printf '%s ' "${d##*/}"
   done)
   cat << EOF
-[tixforge] この作業ディレクトリには Plan の承認前の run が複数あります（${ids% }）。会話が要約・再開されたため、どの run を進めていたかをユーザーに確認し、その run の状態ファイル（.tixforge/<id>/state.md）と次を Read し直してください:
+[tixforge] この作業ディレクトリには進行中の run が複数あります（${ids% }。${what}）。会話が要約・再開されたため、どの run を進めていたかをユーザーに確認し、その run の状態ファイル（.tixforge/<id>/state.md）と次を Read し直してください:
 - ${here%/scripts}/skills/dev/run.md
 - ${here%/scripts}/references/common.md
 EOF
