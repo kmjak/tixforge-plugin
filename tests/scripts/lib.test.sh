@@ -63,6 +63,12 @@ printf 'gates: plan, pr # stop twice\n' > "$tmp/bare2.yml"
 eq "plan,pr" "$(cfg_list gates "$tmp/bare2.yml" | paste -sd, -)" "bare comma list with a comment"
 printf 'gates: []\n' > "$tmp/empty.yml"
 eq "" "$(cfg_list gates "$tmp/empty.yml")" "[] stays empty"
+# In a UTF-8 locale macOS's awk may collate "language" equal to "languageあ".
+printf 'languageあ: xx\nlanguage: en\nreview:\n  requiredあ: xx\n  required: true\n' > "$tmp/collate.yml"
+eq en "$(LC_ALL=en_US.UTF-8 cfg language "$tmp/collate.yml" 2> /dev/null)" "a key with a non-ASCII suffix is another key"
+eq true "$(LC_ALL=en_US.UTF-8 cfg review.required "$tmp/collate.yml" 2> /dev/null)" "same for a nested key"
+printf '| Statusあ | xx |\n| Status | plan:in-progress |\n' > "$tmp/collate.md"
+eq plan:in-progress "$(LC_ALL=en_US.UTF-8 field "$tmp/collate.md" Status 2> /dev/null)" "field: same for a header row"
 eq "test,lint" "$(cfg_map commands | cut -f1 | paste -sd, -)" "command keys in order"
 eq "echo testing && exit 0" "$(cfg_map commands | sed -n 1p | cut -f2)" "command value"
 # A value quoted only in part keeps its quotes and the rest of the line.

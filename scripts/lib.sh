@@ -120,7 +120,10 @@ msg_fill() {
 # The YAML /tixforge:project init writes is flat: top-level keys and one level of
 # nesting, one key per line, `# comments`, optional quotes. Anything richer
 # (anchors, multi-line strings, deeper nesting) is not supported. CRLF line
-# ends are accepted.
+# ends are accepted. The awk programs that compare keys (cfg*, field) run
+# in the C locale: macOS's awk compares strings with strcoll, and in
+# en_US.UTF-8 "language" collates equal to "languageあ". Values pass through
+# byte by byte, so non-ASCII values read the same.
 _cfg_awk='
 function clean(v,   q, i, rest, r) {
   sub(/^[ \t]+/, "", v)
@@ -151,7 +154,7 @@ function valof(s) { sub(/^[^:]*:/, "", s); return clean(s) }
 cfg() {
   local file=${2:-$(tf_config)}
   [ -f "$file" ] || return 0
-  awk -v want="$1" "$_cfg_awk"'
+  LC_ALL=C awk -v want="$1" "$_cfg_awk"'
     /^[^ \t]/ { parent = keyof($0); if (parent == want) { print valof($0); exit } next }
     $0 !~ /^[ \t]+-/ { if (parent "." keyof($0) == want) { print valof($0); exit } }
   ' "$file"
@@ -161,7 +164,7 @@ cfg() {
 cfg_has() {
   local file=${2:-$(tf_config)}
   [ -f "$file" ] || return 1
-  awk -v want="$1" "$_cfg_awk"'
+  LC_ALL=C awk -v want="$1" "$_cfg_awk"'
     /^[^ \t]/ && keyof($0) == want { found = 1; exit }
     END { exit !found }
   ' "$file"
@@ -202,7 +205,7 @@ user_lang() {
 cfg_map() {
   local file=${2:-$(tf_config)}
   [ -f "$file" ] || return 0
-  awk -v want="$1" "$_cfg_awk"'
+  LC_ALL=C awk -v want="$1" "$_cfg_awk"'
     /^[^ \t]/ { parent = keyof($0); next }
     parent == want && $0 !~ /^[ \t]+-/ { print keyof($0) "\t" valof($0) }
   ' "$file"
@@ -215,7 +218,7 @@ cfg_map() {
 cfg_list() {
   local file=${2:-$(tf_config)}
   [ -f "$file" ] || return 0
-  awk -v want="$1" "$_cfg_awk"'
+  LC_ALL=C awk -v want="$1" "$_cfg_awk"'
     /^[^ \t]/ {
       parent = keyof($0)
       if (parent == want) {
@@ -264,7 +267,7 @@ function heading_index(line,   m, name, i, n, s) {
 
 # field <state.md> <name>: value from the state file's header table.
 field() {
-  awk -F'|' -v k="$2" '{ key=$2; gsub(/^[ \t]+|[ \t]+$/, "", key) }
+  LC_ALL=C awk -F'|' -v k="$2" '{ key=$2; gsub(/^[ \t]+|[ \t]+$/, "", key) }
     key == k { v=$3; gsub(/^[ \t]+|[ \t]+$/, "", v); print v; exit }' "$1"
 }
 
