@@ -124,6 +124,7 @@ msg_fill() {
 _cfg_awk='
 function clean(v,   q, i, rest, r) {
   sub(/^[ \t]+/, "", v)
+  if (substr(v, 1, 1) == "#") return ""     # `key: # note`: no value, as in YAML
   q = substr(v, 1, 1)
   if (q == "\"" || q == "\047") {           # quoted: up to the closing quote
     i = index(substr(v, 2), q)
@@ -208,7 +209,9 @@ cfg_map() {
 }
 
 # cfg_list <top-level-key> [config-file]: one item per line, from either
-# `key: [a, b]` or a block list of `- a` lines.
+# `key: [a, b]` or a block list of `- a` lines. A bare `key: a` (or
+# `key: a, b`) reads as the same list: hand-written files miss the brackets,
+# and reading it as empty does the opposite of what was meant.
 cfg_list() {
   local file=${2:-$(tf_config)}
   [ -f "$file" ] || return 0
@@ -217,10 +220,9 @@ cfg_list() {
       parent = keyof($0)
       if (parent == want) {
         v = valof($0)
-        if (v ~ /^\[.*\]$/) {
-          v = substr(v, 2, length(v) - 2); n = split(v, a, ",")
-          for (i = 1; i <= n; i++) { x = clean(a[i]); if (x != "") print x }
-        }
+        if (v ~ /^\[.*\]$/) v = substr(v, 2, length(v) - 2)
+        n = split(v, a, ",")
+        for (i = 1; i <= n; i++) { x = clean(a[i]); if (x != "") print x }
       }
       next
     }
