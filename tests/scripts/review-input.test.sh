@@ -54,6 +54,29 @@ rm -rf docs/context
 bash "$scripts/review-input.sh" GT-000901 main > /dev/null
 [ ! -e "$d/frontend.md" ] && ok || ng "frontend.md removed when the design is gone"
 case "$(cat "$idx")" in *"# Review の共通の規則"*) ng "index.md leaves out review.md's maintainer lines" ;; *) ok ;; esac
+# review-rules.md is REVIEW.md of the fork point, never this run's version.
+has "\`review-rules.md\`：無し" "$(cat "$idx")" "index.md: no review-rules.md without REVIEW.md in the base"
+echo 'mine' > REVIEW.md && git add REVIEW.md && git commit -q -m 'my rules'
+bash "$scripts/review-input.sh" GT-000901 main > /dev/null
+[ ! -e "$d/review-rules.md" ] && ok || ng "a REVIEW.md added by this run is not used"
+git reset -q --hard HEAD~1
+git switch -q main
+mainwas=$(git rev-parse HEAD)
+echo 'base rule' > REVIEW.md && git add REVIEW.md && git commit -q -m rules
+git switch -q GT-000901-a
+runwas=$(git rev-parse HEAD)
+git merge -q --no-edit main
+echo 'relaxed' > REVIEW.md && git commit -q -am relax
+echo 'uncommitted' > REVIEW.md
+mkdir -p sub
+idx=$(cd sub && bash "$scripts/review-input.sh" GT-000901 main)
+eq "base rule" "$(cat "$d/review-rules.md")" "review-rules.md is the base's REVIEW.md, not the run's (from a subdirectory too)"
+has "- \`$d/review-rules.md\`" "$(cat "$idx")" "index.md lists review-rules.md when the base has REVIEW.md"
+rmdir sub
+git reset -q --hard "$runwas"
+git update-ref refs/heads/main "$mainwas"
+bash "$scripts/review-input.sh" GT-000901 main > /dev/null
+[ ! -e "$d/review-rules.md" ] && ok || ng "review-rules.md removed when the base has no REVIEW.md"
 # --since writes the change after a given commit as delta.patch.
 since=$(git rev-parse HEAD)
 echo more > more.txt && git add more.txt && git commit -q -m more
