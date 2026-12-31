@@ -139,6 +139,7 @@ EOF
 rv add GT-000920 2 quality "$tmp/rep2" > /dev/null
 rv add GT-000920 2 reviewer "$tmp/rep-q" > /dev/null
 eq "Auto-fix: △" "$(rv judge GT-000920 2 Q1 accept yes "$tmp/note")" "judge: accept with high Severity -> △"
+eq "Auto-fix: △" "$(rv judge GT-000920 2 Q2 accept yes "$tmp/note")" "judge: accept with medium Severity -> △"
 eq "Auto-fix: △" "$(rv judge GT-000920 2 Q2 fix yes "$tmp/note")" "judge: fix with low Confidence -> △"
 eq "Auto-fix: △" "$(rv judge GT-000920 2 Q3 accept yes "$tmp/note")" "judge: unfixed -> △ whatever the recommendation"
 rv round GT-000920 "Verification @ $h1: test pass" > /dev/null
