@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.9.2](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.9.1...tixforge--v3.9.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* advance Status only after the section's Edit succeeds ([#130](https://github.com/kmjak/tixforge-plugin/issues/130)) ([be67d76](https://github.com/kmjak/tixforge-plugin/commit/be67d76c5371ed114c2769cd1b7d21c1732dfd66))
+* check the branch exists before rewind lists its commits ([#127](https://github.com/kmjak/tixforge-plugin/issues/127)) ([9bb9b9d](https://github.com/kmjak/tixforge-plugin/commit/9bb9b9d7b510f2bbee24e662265eabb89e11d481))
+* compare config and state keys byte by byte ([#134](https://github.com/kmjak/tixforge-plugin/issues/134)) ([18ee409](https://github.com/kmjak/tixforge-plugin/commit/18ee4092db67f2ab195de4dde484d9d1ae0530a0))
+* keep guard's ask JSON valid when a path has control characters ([#131](https://github.com/kmjak/tixforge-plugin/issues/131)) ([07a6b4d](https://github.com/kmjak/tixforge-plugin/commit/07a6b4de34264df45b5856da93145682bab115fa))
+* line up state.md's header table when a value is not ASCII ([#135](https://github.com/kmjak/tixforge-plugin/issues/135)) ([2aadad3](https://github.com/kmjak/tixforge-plugin/commit/2aadad3103c3380c11dba1ddf93a8b1a3d6c2f2b))
+* read comment-only values as empty and bare gates as a list ([#133](https://github.com/kmjak/tixforge-plugin/issues/133)) ([0f20a43](https://github.com/kmjak/tixforge-plugin/commit/0f20a43f2bc468f779bb03f467e71be77a9f7a0d))
+* remind of an Implement run whose branch is not made yet ([#129](https://github.com/kmjak/tixforge-plugin/issues/129)) ([d83a0f3](https://github.com/kmjak/tixforge-plugin/commit/d83a0f37e63e6135e1ecc052740d563bc40c98ee))
+* remind of every candidate run after compacting on another run's branch ([#132](https://github.com/kmjak/tixforge-plugin/issues/132)) ([f8047a7](https://github.com/kmjak/tixforge-plugin/commit/f8047a788e8c88bfaa0dbba2fd9170966d8a7a53))
+
 ## [3.9.1](https://github.com/kmjak/tixforge-plugin/compare/tixforge--v3.9.0...tixforge--v3.9.1) (2026-12-11)
 
 
