@@ -30,6 +30,10 @@
 #   frontend.md  docs/context/frontend.md as it is now, when the project has
 #                one (the design the reviewer holds screen files to); removed
 #                otherwise
+#   review-rules.md  REVIEW.md at the repository root, as it was at the fork
+#                point (not from this run's commits or the working tree: a
+#                change must not relax the rules it is reviewed by), when
+#                there is one; removed otherwise
 #   index.md     the paths of these files, and then the common rules of the
 #                reviewers (references/review.md); the agents read it first
 # Prints the path of index.md. Writes nothing and exits 3 when there is no
@@ -136,13 +140,20 @@ if [ -f "$top/docs/context/frontend.md" ]; then
 else
   rm -f "$dir/frontend.md"
 fi
+if [ "$(git cat-file -t "$fork:REVIEW.md" 2> /dev/null)" = blob ]; then
+  git show "$fork:REVIEW.md" > "$dir/review-rules.md"
+else
+  rm -f "$dir/review-rules.md"
+fi
 {
   printf '# Review の入力：%s\n\n' "$id"
-  for f in diff.patch log.txt files.txt delta.patch ticket.md approach.md plan.md frontend.md; do
+  for f in diff.patch log.txt files.txt delta.patch ticket.md approach.md plan.md frontend.md review-rules.md; do
     if [ -f "$dir/$f" ]; then
       printf -- '- `%s`\n' "$dir/$f"
     elif [ "$f" = frontend.md ]; then
       printf -- '- `%s`：無し（このプロジェクトはフロントエンドの設計を決めていない）\n' "$f"
+    elif [ "$f" = review-rules.md ]; then
+      printf -- '- `%s`：無し（Base に REVIEW.md が無い）\n' "$f"
     else
       printf -- '- `%s`：無し（1 ラウンド目）\n' "$f"
     fi

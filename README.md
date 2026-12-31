@@ -86,6 +86,7 @@ gates: [plan, pr]       # 必ず止まるゲート（pr は常に止まる）
 
 - **ゲート**：`gates` にあるフェーズでは必ず止まる。無いフェーズは、止まる条件（未決事項・ユーザーの判断・Review で検討とした指摘など）が無ければ自動で通過する。PR の前は常に止まる。止まった所が再開点になる。
 - **小さいチケット**：Research の後、未決事項が無く、触る場所が 1 か所で、commit が 2 つまでで済み、画面の設計を決める必要も無ければ、「まとめて進める」かを尋ねる。まとめると、Research と Approach は止まらずに進み、Plan のゲートで 3 つをまとめて確かめる。
+- **レビューの基準**：リポジトリのルートに `REVIEW.md`（Claude Code の `/code-review` などが読むものと同じ）があれば、`tixforge:quality-reviewer` もその基準で見る。使うのは Base にある版で、その run の中で変えても、マージされるまで効かない。読むのはルートの 1 ファイルだけで、`@` の取り込みとサブディレクトリの `REVIEW.md` は扱わない。
 - **Status**：`<phase>:in-progress`・`<phase>:awaiting-approval`、PR 後は `pr:awaiting-review`・`pr:ready-to-merge`（Approve・CI・コンフリクトの条件を満たしマージ待ち）。`done` はマージされたときだけ。
 - **巻き戻し**：`/tixforge:dev rewind <id>`（または dev の最中に「Plan からやり直したい」と頼む）で、前のフェーズに戻す。後のフェーズの記録は `history/` に移る。ブランチに commit があれば、そのブランチの上で続けるか作り直すかを選ぶ。チケットは、ここから他の人に渡せる（手放す）。
 
