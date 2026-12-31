@@ -388,7 +388,9 @@ case $cmd in
       af=ask
     elif [ "$4" = fix ] && [ "$5" = yes ] && [ "$conf" != low ] && [ "$2" -le 2 ]; then
       af=fix
-    elif [ "$4" = accept ] && [ "$sev" != high ]; then
+    elif [ "$4" = accept ] && [ "$sev" = low ]; then
+      # Only low: accepting leaves the problem in the code, so from medium up
+      # the user decides, not a line in the last list.
       af=accept
     else
       af=ask
