@@ -65,7 +65,9 @@ deny() {
 
 ask() {
   local reason
-  reason=$(printf '[tixforge] %s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr '\n' ' ')
+  # JSON allows no raw control character in a string: newlines, tabs, ESC
+  # (e.g. from a file name) all become spaces.
+  reason=$(printf '[tixforge] %s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | LC_ALL=C tr '\000-\037' ' ')
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' "$reason"
   exit 0
 }

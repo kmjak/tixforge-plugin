@@ -309,6 +309,17 @@ expect_tool pass "$plain" mcp__github__merge_pull_request '{"pullNumber":9}'
 state="Edit before Plan approval"
 set_state plan:awaiting-approval
 expect_tool ask "$tfrepo" Edit "{\"file_path\":\"$tfrepo/src/a.ts\"}"
+# A control character in the path (tab, ESC) must not reach the JSON raw.
+out=$(cd "$tfrepo" && printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/src/a\\tb\\u001b.ts"},"cwd":"%s"}' "$tfrepo" "$tfrepo" | bash "$guard" 2> /dev/null)
+case $out in *'"ask"'*) pass=$((pass + 1)) ;; *)
+  fail=$((fail + 1))
+  printf 'FAIL  [%s] tab in path: want ask, got %s\n' "$state" "$out"
+  ;;
+esac
+if [ "$(printf '%s' "$out" | LC_ALL=C tr -d '\n' | LC_ALL=C tr -d '\040-\377' | wc -c | tr -d ' ')" = 0 ]; then pass=$((pass + 1)); else
+  fail=$((fail + 1))
+  printf 'FAIL  [%s] ask JSON has a raw control character: %s\n' "$state" "$out"
+fi
 expect_tool ask "$tfrepo" Write "{\"file_path\":\"$tfrepo/new/dir/b.ts\"}"
 expect_tool pass "$tfrepo" Edit "{\"file_path\":\"$tfrepo/docs/context/overview.md\"}"
 expect_tool pass "$tfrepo" Write "{\"file_path\":\"$tfrepo/.tixforge/GT-000001/state.md\"}"
