@@ -24,6 +24,9 @@ eq 5 "$(st get GT-000901 Format)" "init writes the current Format"
 eq "Research|Approach|Plan|Implementation Log|Review|PR" \
   "$(sed -n 's/^## //p' .tixforge/GT-000901/state.md | paste -sd'|' -)" "init writes the six sections in order"
 eq 0 "$(grep -c '<!--' .tixforge/GT-000901/state.md)" "the sections start empty"
+# widths: characters per header row (UTF-8 lead bytes), "—" included.
+widths() { sed -n '/^| Field/,/^$/p' "$1" | grep '^|' | while IFS= read -r l; do printf '%s' "$l" | LC_ALL=C tr -d '\200-\277' | wc -c | tr -d ' '; done | sort -u | paste -sd, -; }
+eq 48 "$(widths .tixforge/GT-000901/state.md)" "init: every header row is as wide (Branch — and Base — too)"
 eq "" "$(st migrate --check GT-000901)" "migrate --check: nothing for a current file"
 st set GT-000901 Issue '#1' 2> /dev/null
 eq 2 $? "Issue is not a header field"
@@ -34,6 +37,9 @@ eq 2 $? "invalid Status"
 st set GT-000901 Updated x 2> /dev/null
 eq 2 $? "Updated is not settable"
 eq plan:awaiting-approval "$(st set GT-000901 Status plan:awaiting-approval)" "set Status"
+st set GT-000901 Base 開発 > /dev/null
+eq 48 "$(widths .tixforge/GT-000901/state.md)" "set: a non-ASCII value keeps the row as wide"
+st set GT-000901 Base — > /dev/null
 st set GT-000901 Status implement:in-progress > /dev/null
 grep -q '^## Implementation Log' .tixforge/GT-000901/state.md && ok || ng "sections kept"
 eq "$(printf 'GT-000901\timplement:in-progress\tGT-000901-a')" "$(st list)" "list: id, Status, Branch"
